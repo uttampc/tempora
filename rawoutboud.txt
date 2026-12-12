@@ -1,0 +1,12 @@
+$ ls -la /srv/cloud/                                                   │
+total 52                                                                                 │upawar@nuc:~$ 
+drwxr-sr-x 10 root cloudadmin   4096 Dec 12 12:25 .                                      │
+drwxr-xr-x  3 root root         4096 Dec 12 12:30 ..                                     │
+drwxrws---  3 root grp_backups  4096 Dec 12 12:25 backups                                │
+drwxrwsr-x  5 root grp_curated  4096 Dec 12 12:25 curated                                │
+drwxrws---  2 root grp_git      4096 Dec 12 12:25 git                                    │
+drwxrws---  2 root cloudadmin   4096 Dec 12 12:25 immich                                 │
+drwxrwsr-x  3 root grp_inbox    4096 Dec 12 12:24 inbox                                  │
+drwxrwsr-x  7 root grp_library  4096 Dec 12 12:24 library                                │
+drwx------  2 root root        16384 Dec 12 12:17 lost+found                             │
+drwxrwsr-x  4 root grp_stream   4096 Dec 12 12:24 stream     
