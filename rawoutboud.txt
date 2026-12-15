@@ -133,3 +133,6 @@ $ exiftool -json ~/Downloads/third.jpeg
   "ImageSize": "400x600",
   "Megapixels": 0.240
 }]
+
+ls   /home/upawar/from4TB/media/upawar/Seagate4TB/duplicates/imac-backup/family/Pictures/Photos\ Library.photoslibrary/resources/derivatives/masters/0/^C
+upawar@imac-debian:~/projects/cloud-organizer$ ls   /home/upawar/from4TB/media/upawar/Seagate4TB/duplicates/imac-backup/family/Pictures/Photos\ Library.photoslibrary/originals/
