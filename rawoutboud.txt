@@ -1,21 +1,49 @@
-The username is "uttam"
+UN_MODE = prod
+APP_NAME = Gitea: Git with a cup of tea
+RUN_USER = git
+WORK_PATH = /usr/local/bin
 
-$ sudo ls -ld /srv/cloud /srv/cloud/backups/ /srv/cloud/backups/uttam
-drwxr-sr-x 10 root  cloudadmin  4096 Dec 14 11:08 /srv/cloud
-drwxrws---  4 root  grp_backups 4096 Dec 14 14:16 /srv/cloud/backups/
-drwx------  2 uttam grp_backups 4096 Dec 14 14:16 /srv/cloud/backups/uttam
+[security]
+INSTALL_LOCK = true
+INTERNAL_TOKEN = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJuYmYiOjE3OTcyOTM3MDR9.hQHv1gCofh-Ojyu_c3NsOgjNH7AUW-TL39uFT-5UUNI
 
-$ sudo namei /srv/cloud/backups/uttam
-f: /srv/cloud/backups/uttam
- d /
- d srv
- d cloud
- d backups
- d uttam
-$ namei /srv/cloud/backups/uttam
-f: /srv/cloud/backups/uttam
- d /
- d srv
- d cloud
- d backups
-    uttam - Permission denied
+[database]
+DB_TYPE = sqlite3
+HOST = 127.0.0.1:3306
+NAME = gitea
+USER = gitea
+PASSWD = 
+SCHEMA = 
+SSL_MODE = disable
+PATH = /var/lib/gitea/data/gitea.db
+
+[server]
+HTTP_PORT = 4567
+ROOT_URL = http://192.168.1.101:4567/
+APP_DATA_PATH = /var/lib/gitea/data
+LFS_START_SERVER = true
+LFS_JWT_SECRET = FxP-Fs21WLEojhY_-cLjPI_vF0AhR3CwU2q0PDezmfU
+DISABLE_SSH = false
+SSH_PORT = 22
+
+[mailer]
+ENABLED = false
+
+[service]
+REGISTER_EMAIL_CONFIRM = false
+ENABLE_NOTIFY_MAIL = false
+DISABLE_REGISTRATION = true
+ENABLE_CAPTCHA = false
+REQUIRE_SIGNIN_VIEW = false
+DEFAULT_KEEP_EMAIL_PRIVATE = false
+DEFAULT_ALLOW_CREATE_ORGANIZATION = true
+NO_REPLY_ADDRESS = noreply.localhost
+
+[cron.update_checker]
+ENABLED = true
+
+[repository.signing]
+DEFAULT_TRUST_MODEL = committer
+
+[oauth2]
+JWT_SECRET = ....
