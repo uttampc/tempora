@@ -1,126 +1,50 @@
 git -C time-mgmt-backend.git/ push --mirror http://192.168.1.101:4567:/uttam/time-mgmt-backend.git
 fatal: unable to access 'http://192.168.1.101:4567:/uttam/time-mgmt-backend.git/': URL rejected: Port number was not a decimal number between 0 and 65535
 
-$ exiftool -json  /home/upawar/from4TB/media/upawar/Seagate4TB/z-photos-images-gathering-place/Pictures/Idaho-Utah-Arizona.photoslibrary/originals/0/002D4E70-C455-48F5-950E-47161623D5BD.jpeg              
-[{                                                                                                                           
-  "SourceFile": "/home/upawar/from4TB/media/upawar/Seagate4TB/z-photos-images-gathering-place/Pictures/Idaho-Utah-Arizona.photoslibrary/originals/0/002D4E70-C455-48F5-950E-47161623D5BD.jpeg",                                                                                                                
-  "ExifToolVersion": 13.25,                                                                                                  
-  "FileName": "002D4E70-C455-48F5-950E-47161623D5BD.jpeg",                                                                   
-  "Directory": "/home/upawar/from4TB/media/upawar/Seagate4TB/z-photos-images-gathering-place/Pictures/Idaho-Utah-Arizona.photoslibrary/originals/0",                                                                                                                                                           
-  "FileSize": "2.3 MB",                                                                                                      
-  "FileModifyDate": "2017:08:10 14:36:24-07:00",                                                                             
-  "FileAccessDate": "2026:05:29 19:46:46-07:00",                                                                             
-  "FileInodeChangeDate": "2026:05:29 19:46:46-07:00",                                                                        
-  "FilePermissions": "-rwxr-xr-x",                                                                                           
-  "FileType": "JPEG",                                                                                                        
-  "FileTypeExtension": "jpg",                                                                                                
-  "MIMEType": "image/jpeg",                                                                                                  
-  "ExifByteOrder": "Big-endian (Motorola, MM)",                                                                              
-  "Make": "Apple",                                                                                                           
-  "Model": "iPhone 6",                                                                                                       
-  "Orientation": "Rotate 90 CW",                                                                                             
-  "XResolution": 72,                                                                                                         
-  "YResolution": 72,                                                                                                         
-  "ResolutionUnit": "inches",                                                                                                
-  "Software": "10.3.3",                                                                                                      
-  "ModifyDate": "2017:08:10 14:36:24",                                                                                       
-  "YCbCrPositioning": "Centered",                                                                                            
-  "ExposureTime": "1/1721",                                                                                                  
-  "FNumber": 2.2,                                                                                                            
-  "ExposureProgram": "Program AE",                                                                                           
-  "ISO": 32,                                                                                                                 
-  "ExifVersion": "0221",                                                                                                     
-  "DateTimeOriginal": "2017:08:10 14:36:24",                                                                                 
-  "CreateDate": "2017:08:10 14:36:24",                                                                                       
-  "ComponentsConfiguration": "Y, Cb, Cr, -",                                                                                 
-  "ShutterSpeedValue": "1/1721",                                                                                             
-  "ApertureValue": 2.2,                                                                                                      
-  "BrightnessValue": 10.39566116,                                                                                            
-  "ExposureCompensation": 0,                                                                                                 
-  "MeteringMode": "Multi-segment",                                                                                           
-  "Flash": "Off, Did not fire",                                                                                              
-  "FocalLength": "4.2 mm",                                                                                                   
-  "SubjectArea": "1631 1223 1795 1077",                                                                                      
-  "MakerNoteVersion": 5,                                                                                                     
-  "RunTimeFlags": "Valid",                                                                                                   
-  "RunTimeValue": 102787814621875,                                                                                           
-  "RunTimeEpoch": 0,                                                                                                         
-  "RunTimeScale": 1000000000,                                                                                                
-  "AEStable": "Yes",                                                                                                         
-  "AETarget": 189,                                                                                                           
-  "AEAverage": 199,                                                                                                          
-  "AFStable": "Yes",                                                                                                         
-  "AccelerationVector": "-0.0667458119 -0.9808439037 -0.1522431643",                                                         
-  "ImageCaptureType": "ProRAW",                                                                                              
-  "SubSecTimeOriginal": 304,                                                                                                 
-  "SubSecTimeDigitized": 304,                                                                                                
-  "FlashpixVersion": "0100",                                                                                                 
-  "ColorSpace": "sRGB",                                                                                                      
-  "ExifImageWidth": 3264,                                                                                                    
-  "ExifImageHeight": 2448,                                                                                                   
-  "SensingMethod": "One-chip color area",                                                                                    
-  "SceneType": "Directly photographed",                       
-  "ExposureMode": "Auto",    
-  "WhiteBalance": "Auto",                                                                
-  "FocalLengthIn35mmFormat": "29 mm",                                    
-  "SceneCaptureType": "Standard",                                          
-  "LensInfo": "4.15mm f/2.2",                                                            
-  "LensMake": "Apple",                                                   
-  "LensModel": "iPhone 6 back camera 4.15mm f/2.2",                      
-  "GPSLatitudeRef": "North",        
-  "GPSLongitudeRef": "West",                                                             
-  "GPSAltitudeRef": "Above Sea Level",                                   
-  "GPSTimeStamp": "20:36:24.05",                                         
-  "GPSSpeedRef": "km/h",                                                 
-  "GPSSpeed": 0,                                                                         
-  "GPSImgDirectionRef": "True North",                                                    
-  "GPSImgDirection": 322.037931,                                                         
-  "GPSDestBearingRef": "True North",                                       
-  "GPSDestBearing": 322.037931,                                            
-  "GPSDateStamp": "2017:08:10",                                                          
-  "GPSHPositioningError": "5 m",                                           
-  "Compression": "JPEG (old-style)",                                       
-  "ThumbnailOffset": 2014,                  
-  "ThumbnailLength": 11446,                 
-  "XMPToolkit": "XMP Core 5.4.0",                                                        
-  "RegionAreaY": 0.262000,                  
-  "RegionAreaW": 0.144000,                                                               
-  "RegionAreaX": 0.660000,                                                               
-  "RegionAreaH": 0.192000,                                                               
-  "RegionAreaUnit": "normalized",                                                                               
-  "RegionType": "Face",                                 
-  "RegionExtensionsAngleInfoYaw": 45,                                                                           
-  "RegionExtensionsAngleInfoRoll": 270,                                                                         
-  "RegionExtensionsConfidenceLevel": 1000,                                                                      
-  "RegionExtensionsTimeStamp": 2466905950034,                              
-  "RegionExtensionsFaceID": 6,                          
-  "RegionAppliedToDimensionsH": 2448,                                                                           
-  "RegionAppliedToDimensionsW": 3264,                                      
-  "RegionAppliedToDimensionsUnit": "pixel",                                
-  "ImageWidth": 3264,                                                                                           
-  "ImageHeight": 2448,                                                                                          
-  "EncodingProcess": "Baseline DCT, Huffman coding",                       
-  "BitsPerSample": 8,                                   
-  "ColorComponents": 3,                                 
-  "YCbCrSubSampling": "YCbCr4:2:0 (2 2)",                                  
-  "RunTimeSincePowerUp": "1 days 4:33:08",                                 
-  "Aperture": 2.2,                                                                                              
-  "ImageSize": "3264x2448",                                                                                     
-  "Megapixels": 8.0,                                                                                            
-  "ScaleFactor35efl": 7.0,                                                                                      
-  "ShutterSpeed": "1/1721",                                                                                     
-  "SubSecCreateDate": "2017:08:10 14:36:24.304",                           
-  "SubSecDateTimeOriginal": "2017:08:10 14:36:24.304",                     
-  "ThumbnailImage": "(Binary data 11446 bytes, use -b option to extract)",                                                                             
-  "GPSAltitude": "2523.2 m Above Sea Level",                               
-  "GPSDateTime": "2017:08:10 20:36:24.05Z",                                
-  "GPSLatitude": "37 deg 36' 20.54\" N",                                   
-  "GPSLongitude": "112 deg 9' 27.22\" W",                                  
-  "CircleOfConfusion": "0.004 mm",                                         
-  "FOV": "63.7 deg",                                                       
-  "FocalLength35efl": "4.2 mm (35 mm equivalent: 29.0 mm)",                
-  "GPSPosition": "37 deg 36' 20.54\" N, 112 deg 9' 27.22\" W",                                                                                         
-  "HyperfocalDistance": "1.82 m",                                          
-  "LightValue": 14.7,                                                      
-  "LensID": "iPhone 6 back camera 4.15mm f/2.2"                            
-}]                                               
+
+$ cp /home/upawar/from4TB/media/upawar/Seagate4TB/z-photos-images-gathering-place/Pictures/Idaho-Utah-Arizona.photoslibrary/originals/0/002D4E70-C455-48F5-950E-47161623D5BD.jpeg ~/Downloads.jpeg
+
+$ python3 ./organizer.py ~/Downloads/third.jpeg 
+Found 1 file(s):
+photos     eca593dbb452 2017-08-10 14:36:24.304    exif_subsec_datetimeoriginal CANONICAL /home/upawar/Downloads/third.jpeg
+
+$ python3 organizer.py /home/upawar/from4TB/media/upawar/Seagate4TB/z-photos-images-gathering-place/Pictures/Idaho-Utah-Arizona.photoslibrary/originals/0/002D4E70-C455-48F5-950E-47161623D5BD.jpeg 
+Found 1 file(s):
+DUPLICATE  eca593dbb452 score=408 <= current=408 /home/upawar/from4TB/media/upawar/Seagate4TB/z-photos-images-gathering-place/Pictures/Idaho-Utah-Arizona.photoslibrary/originals/0/002D4E70-C455-48F5-950E-47161623D5BD.jpegCANONICAL_ID=1 CANONICAL_PATH=/home/upawar/Downloads/third.jpeg 
+
+$ sqlite3 cloud_index.db 
+SQLite version 3.46.1 2024-08-13 09:16:08
+Enter ".help" for usage hints.
+sqlite> select id, path, sha256, is_canonical, is_duplicate, duplicate_of_file_id, canonical_score from files;
+1|/home/upawar/Downloads/third.jpeg|eca593dbb4529b566eb14aae09f421c5ec85f2c4cf32203c137eef63dd15a746|1|0||408
+2|/home/upawar/from4TB/media/upawar/Seagate4TB/z-photos-images-gathering-place/Pictures/Idaho-Utah-Arizona.photoslibrary/originals/0/002D4E70-C455-48F5-950E-47161623D5BD.jpeg|eca593dbb4529b566eb14aae09f421c5ec85f2c4cf32203c137eef63dd15a746|0|1|1|408
+
+Second file is original but that gets marked as duplicate even with our current toggle logic.
+Here are some differences in the output of exiftool output for both, so that you can see the changes.
+
+$ exiftool -json  /home/upawar/from4TB/media/upawar/Seagate4TB/z-photos-images-gathering-place/Pictures/Idaho-Utah-Arizona.photoslibrary/originals/0/002D4E70-C455-48F5-950E-47161623D5BD.jpeg > ~/Downloads/o.txt
+
+$ exiftool -json  /home/upawar/from4TB/media/upawar/Seagate4TB/z-photos-images-gathering-place/Pictures/Idaho-Utah-Arizona.photoslibrary/originals/0/002D4E70-C455-48F5-950E-47161623D5BD.jpeg > ~/Downloads/o.txt
+$ exiftool -json ~/Downloads/third.jpeg  > ~/Downloads/d.txt
+
+$ diff ~/Downloads/o.txt ~/Downloads/d.txt 
+2c2
+<   "SourceFile": "/home/upawar/from4TB/media/upawar/Seagate4TB/z-photos-images-gathering-place/Pictures/Idaho-Utah-Arizona.photoslibrary/originals/0/002D4E70-C455-48F5-950E-47161623D5BD.jpeg",
+---
+>   "SourceFile": "/home/upawar/Downloads/third.jpeg",
+4,5c4,5
+<   "FileName": "002D4E70-C455-48F5-950E-47161623D5BD.jpeg",
+<   "Directory": "/home/upawar/from4TB/media/upawar/Seagate4TB/z-photos-images-gathering-place/Pictures/Idaho-Utah-Arizona.photoslibrary/originals/0",
+---
+>   "FileName": "third.jpeg",
+>   "Directory": "/home/upawar/Downloads",
+7,9c7,9
+<   "FileModifyDate": "2017:08:10 14:36:24-07:00",
+<   "FileAccessDate": "2026:12:15 10:22:33-08:00",
+<   "FileInodeChangeDate": "2026:05:29 19:46:46-07:00",
+---
+>   "FileModifyDate": "2026:12:15 10:41:40-08:00",
+>   "FileAccessDate": "2026:12:15 10:41:44-08:00",
+>   "FileInodeChangeDate": "2026:12:15 10:41:40-08:00",
+
+Check the FileModifyDate, the orignal one has older date but canonical score comes out same meaning we are using that value as additional option.
