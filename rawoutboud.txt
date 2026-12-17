@@ -1,55 +1,19 @@
 git -C time-mgmt-backend.git/ push --mirror http://192.168.1.101:4567:/uttam/time-mgmt-backend.git
 fatal: unable to access 'http://192.168.1.101:4567:/uttam/time-mgmt-backend.git/': URL rejected: Port number was not a decimal number between 0 and 65535
 
-def insert_file_row(conn, info, is_canonical, is_duplicate,
-                    duplicate_of_file_id=None,
-                    duplicate_of_path=None,
-                    duplicate_of_library_filename=None,
-                    library_filename=None):
-    cur = conn.execute("""
-        INSERT INTO files (
-            source_path, sha256, short_sha256, file_size, mtime_epoch, ctime_epoch,
-            media_type, extension,
-            is_canonical, is_duplicate, duplicate_of_file_id, duplicate_of_path,
-            duplicate_of_library_filename, canonical_score,
-            library_filename, library_realpath,
-            capture_time, capture_time_source,
-            datetime_original, subsec_datetime_original,
-            create_date, subsec_create_date,
-            gps_datetime, modify_date, file_modify_date,
-            make, model, lens_model,
-            image_width, image_height,
-            gps_latitude, gps_longitude,
-            exif_json
-        ) VALUES (
-            ?, ?, ?, ?, ?, ?,
-            ?, ?,
-            ?, ?, ?, ?,
-            ?, ?,
-            ?, NULL,
-            ?, ?,
-            ?, ?,
-            ?, ?,
-            ?, ?, ?,
-            ?, ?, ?,
-            ?, ?,
-            ?, ?,
-            ?
-        )
+def find_exact_existing_scan(conn, info):
+    return conn.execute("""
+        SELECT *
+        FROM files
+        WHERE source_path = ?
+          AND sha256 = ?
+          AND file_size = ?
+          AND mtime_epoch = ?
+        ORDER BY id DESC
+        LIMIT 1
     """, (
-        info["source_path"], info["sha256"], info["short_sha256"], info["file_size"], info["mtime_epoch"], info["ctime_epoch"],
-        info["media_type"], info["extension"],
-        is_canonical, is_duplicate, duplicate_of_file_id, duplicate_of_path,
-        duplicate_of_library_filename, info["canonical_score"],
-        library_filename,
-        info["capture_time"], info["capture_time_source"],
-        info["datetime_original"], info["subsec_datetime_original"],
-        info["create_date"], info["subsec_create_date"],
-        info["gps_datetime"], info["modify_date"], info["file_modify_date"],
-        info["make"], info["model"], info["lens_model"],
-        info["image_width"], info["image_height"],
-        info["gps_latitude"], info["gps_longitude"],
-        info["exif_json"]
-    ))
-    conn.commit()
-    return cur.lastrowid
+        info["source_path"],
+        info["sha256"],
+        info["file_size"],
+        info["mtime_epoch"],
+    )).fetchone()
