@@ -1,116 +1,77 @@
 git -C time-mgmt-backend.git/ push --mirror http://192.168.1.101:4567:/uttam/time-mgmt-backend.git
 fatal: unable to access 'http://192.168.1.101:4567:/uttam/time-mgmt-backend.git/': URL rejected: Port number was not a decimal number between 0 and 65535
 
-sqlite> .schema files
-CREATE TABLE files (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        source_path TEXT NOT NULL,
-        sha256 TEXT NOT NULL,
-        short_sha256 TEXT,
-        file_size INTEGER,
-        mtime_epoch REAL,
-        ctime_epoch REAL,
-        media_type TEXT,
-        extension TEXT,
+def process_one_file(conn, path):
+    info = build_info(path)
 
-        is_canonical INTEGER DEFAULT 0,
-        is_duplicate INTEGER DEFAULT 0,
-        duplicate_of_file_id INTEGER,
-        duplicate_of_path TEXT,
-        duplicate_of_library_filename TEXT,
-        canonical_score INTEGER DEFAULT 0,
+    existing_exact = find_exact_existing_scan(conn, info)
+    if existing_exact:
+        print_result("SKIP", info, " already_scanned_exact")
+        return {"status": "skip", "info": info}
 
-        library_filename TEXT,
-        library_realpath TEXT,
+    existing_canonical = find_canonical_by_sha256(conn, info["sha256"])
 
-        capture_time TEXT,
-        capture_time_source TEXT,
+    if not existing_canonical:
+        library_filename = build_library_filename(info)
+        new_id = insert_file_row(
+            conn, info,
+            is_canonical=1,
+            is_duplicate=0,
+            library_filename=library_filename
+        )
+        print_result("CANONICAL", info, f" LIBRARY_FILENAME={library_filename} ID={new_id}")
+        return {"status": "canonical", "info": info, "id": new_id, "library_filename": library_filename}
 
-        datetime_original TEXT,
-        subsec_datetime_original TEXT,
-        create_date TEXT,
-        subsec_create_date TEXT,
-        gps_datetime TEXT,
-        modify_date TEXT,
-        file_modify_date TEXT,
+    if is_new_file_better_canonical(info, existing_canonical):
+        new_library_filename = build_library_filename(info)
 
-        make TEXT,
-        model TEXT,
-        lens_model TEXT,
+        new_id = insert_file_row(
+            conn, info,
+            is_canonical=1,
+            is_duplicate=0,
+            library_filename=new_library_filename
+        )
 
-        image_width INTEGER,
-        image_height INTEGER,
+        demote_row_to_duplicate(
+            conn,
+            existing_canonical["id"],
+            new_id,
+            info["source_path"],
+            new_library_filename
+        )
 
-        gps_latitude TEXT,
-        gps_longitude TEXT,
+        reassign_duplicates_to_canonical(
+            conn,
+            info["sha256"],
+            new_id,
+            info["source_path"],
+            new_library_filename
+        )
 
-        exif_json TEXT
-    , is_empty_file INTERGER DEFAULT 0);
+        print_result(
+            "PROMOTED",
+            info,
+            f" NEW_ID={new_id} LIBRARY_FILENAME={new_library_filename} "
+            f"OLD_CANONICAL_ID={existing_canonical['id']} OLD_SOURCE={existing_canonical['source_path']}"
+        )
+        return {"status": "promoted", "info": info, "id": new_id, "library_filename": new_library_filename}
 
-
-def init_db(conn):
-    conn.execute("""
-    CREATE TABLE IF NOT EXISTS files (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        source_path TEXT NOT NULL,
-        sha256 TEXT NOT NULL,
-        short_sha256 TEXT,
-        file_size INTEGER,
-        mtime_epoch REAL,
-        ctime_epoch REAL,
-        media_type TEXT,
-        extension TEXT,
-        is_empty_file INTEGER DEFAULT 0,
-...
-
-
-def build_info(path):
-    st = os.stat(path)
-    meta = run_exiftool(path)
-    ext = os.path.splitext(path)[1].lower()
-    media_type = detect_media_type(path)
-    sha = sha256_file(path)
-
-    capture_time, capture_time_source = pick_capture_time(meta)
-
-    info = {       
-        "source_path": path,
-        "sha256": sha,
-        "short_sha256": sha[:12],
-        "file_size": st.st_size,
-        "mtime_epoch": st.st_mtime,
-        "ctime_epoch": st.st_ctime,
-        "media_type": media_type,
-        "extension": ext,
-
-        "capture_time": capture_time,
-        "capture_time_source": capture_time_source,
-
-        "datetime_original": meta.get("DateTimeOriginal"),
-        "subsec_datetime_original": meta.get("SubSecDateTimeOriginal"),
-        "create_date": meta.get("CreateDate"),
-        "subsec_create_date": meta.get("SubSecCreateDate"),
-        "gps_datetime": meta.get("GPSDateTime"),
-        "modify_date": meta.get("ModifyDate"),
-        "file_modify_date": meta.get("FileModifyDate"),
-
-        "make": meta.get("Make"),
-        "model": meta.get("Model"),
-        "lens_model": meta.get("LensModel"),
-
-        "image_width": safe_int(meta.get("ImageWidth")),
-        "image_height": safe_int(meta.get("ImageHeight")),
-
-        "gps_latitude": str(meta.get("GPSLatitude")) if meta.get("GPSLatitude") is not None else None,
-        "gps_longitude": str(meta.get("GPSLongitude")) if meta.get("GPSLongitude") is not None else None,
-
-        "exif_json": json.dumps(meta, ensure_ascii=False),
-    }
-
-    info["canonical_score"] = compute_canonical_score({
-        **meta,
-        "gps_latitude": info["gps_latitude"],
-        "gps_longitude": info["gps_longitude"],
-    })
-    return info
-
+    dup_id = insert_file_row(
+        conn, info,
+        is_canonical=0,
+        is_duplicate=1,
+        duplicate_of_file_id=existing_canonical["id"],
+        duplicate_of_path=existing_canonical["source_path"],
+        duplicate_of_library_filename=existing_canonical["library_filename"],
+        library_filename=None
+    )
+    print_result(
+        "DUPLICATE",
+        info,
+        f" score={info['canonical_score']} <= current={existing_canonical['canonical_score']} "
+        f"CANONICAL_ID={existing_canonical['id']} "
+        f"CANONICAL_SOURCE={existing_canonical['source_path']} "
+        f"CANONICAL_LIBRARY_FILENAME={existing_canonical['library_filename']} "
+        f"ID={dup_id}"
+    )
+    return {"status": "duplicate", "info": info, "id": dup_id}
