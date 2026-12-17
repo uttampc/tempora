@@ -2,9 +2,87 @@ git -C time-mgmt-backend.git/ push --mirror http://192.168.1.101:4567:/uttam/tim
 fatal: unable to access 'http://192.168.1.101:4567:/uttam/time-mgmt-backend.git/': URL rejected: Port number was not a decimal number between 0 and 65535
 
 
-current state of the DB
-sqlite> select id, source_path,is_canonical,is_duplicate,duplicate_of_file_id,duplicate_of_path, library_filename, duplicate_of_library_filename,library_realpath from files order by id;
-id,source_path,is_canonical,is_duplicate,duplicate_of_file_id,duplicate_of_path,library_filename,duplicate_of_library_filename,library_realpath
-1,/home/upawar/Downloads/idaho-third-copy.jpeg,0,1,3,/home/upawar/from4TB/media/upawar/Seagate4TB/z-photos-images-gathering-place/Pictures/Idaho-Utah-Arizona.photoslibrary/originals/0/00314426-9970-43DC-900C-816EC2A816A1.jpeg,,2017-11-08_14-40-52.737_iphone-6_61fb5e363908.jpeg,
-2,/home/upawar/Downloads/idaho-first-copy.jpeg,0,1,3,/home/upawar/from4TB/media/upawar/Seagate4TB/z-photos-images-gathering-place/Pictures/Idaho-Utah-Arizona.photoslibrary/originals/0/00314426-9970-43DC-900C-816EC2A816A1.jpeg,,2017-11-08_14-40-52.737_iphone-6_61fb5e363908.jpeg,
-3,/home/upawar/from4TB/media/upawar/Seagate4TB/z-photos-images-gathering-place/Pictures/Idaho-Utah-Arizona.photoslibrary/originals/0/00314426-9970-43DC-900C-816EC2A816A1.jpeg,1,0,,,2017-11-08_14-40-52.737_iphone-6_61fb5e363908.jpeg,,
+===========================================================
+DB REVIEW: SUMMARY COUNTS
+============================================================
+total_rows  canonical_rows  duplicate_rows
+----------  --------------  --------------
+16846       15459           1387          
+
+============================================================
+DB REVIEW: DUPLICATE GROUP COUNT
+============================================================
+duplicate_groups
+----------------
+754             
+
+============================================================
+CHECK: EACH SHA256 HAS EXACTLY ONE CANONICAL
+Expect: no rows
+============================================================
+
+============================================================
+CHECK: DUPLICATES SHOULD NOT HAVE library_filename
+Expect: no rows
+============================================================
+
+============================================================
+CHECK: CANONICALS SHOULD HAVE library_filename
+Expect: no rows
+============================================================
+
+============================================================
+CHECK: DUPLICATE LINKS MUST POINT TO REAL ROWS
+Expect: no rows
+============================================================
+
+============================================================
+CHECK: duplicate_of_path MUST MATCH canonical source_path
+Expect: no rows
+============================================================
+
+============================================================
+CHECK: duplicate_of_library_filename MUST MATCH canonical
+Expect: no rows
+============================================================
+
+============================================================
+DUPLICATE GROUPS OVERVIEW
+============================================================
+sha256                                                        total_rows  duplicate_count  canonical_count  min_score  max_score
+------------------------------------------------------------  ----------  ---------------  ---------------  ---------  ---------
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852  289         288              1                0          0        
+b855                                                                                                                            
+
+3996d6da97665b5f2da1a1333da1f69d6b5159d73a3dba979cadf1d6722a  52          51               1                3          3        
+c658                                                                                                                            
+
+a58812a7783ac0227596610f95047b59ef896c05430c4e8f75a35787f7a9  19          18               1                18         18       
+28af                                                                                                                            
+
+afbddb4c99c48d90d7a6260524718e262a848fd26b14c9894a462bfd46b6  19          18               1                18         18       
+790c                                                                                                                            
+
+c3be82b0ec866f3354b50e4d1a92cb424b7e39358624126ae796c1899031  19          18               1                18         18       
+e490                                                                                                                            
+
+c43355b3f5950a7c37bb0dca8acdae907abe40e9d694b0844ba27369b0ad  19          18               1                18         18       
+c860                                                                                                                            
+
+d588f77b57daaad7f1f4b56b070f2ecbc07a1e1c947fb7ddd273148d8f18  19          18               1                18         18       
+079f                                                                                                                            
+
+d8e4cead748640c800ca6c5eba985b42ddcea691a6763a67aee80826d4f8  19          18               1                18         18       
+89a3                                                                                                                            
+
+db86d769eb995f6e1f3deba0b084897b095d85e90634c20abdb28790a352  19          18               1                18         18       
+9036                                                                                                                            
+
+a57c8e1aae433004c6891b310d32999ac68a5914c9c393ade08d760b0cca  16          15               1                18         18       
+e051                                                                                                                            
+
+26f7302bf2b4db8450bd27499a5b708bf4196fdc51c0031a0f01da7719cc  15          14               1                18         18       
+330d                                                                                                                            
+
+f81c4f284d788ce9f4bdd1a03833cbe57fd1f9cae7c6c5218bffe321e107  14          13               1                3          3        
+e711                                                                                                                            
