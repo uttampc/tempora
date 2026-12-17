@@ -1,77 +1,55 @@
 git -C time-mgmt-backend.git/ push --mirror http://192.168.1.101:4567:/uttam/time-mgmt-backend.git
 fatal: unable to access 'http://192.168.1.101:4567:/uttam/time-mgmt-backend.git/': URL rejected: Port number was not a decimal number between 0 and 65535
 
-def process_one_file(conn, path):
-    info = build_info(path)
-
-    existing_exact = find_exact_existing_scan(conn, info)
-    if existing_exact:
-        print_result("SKIP", info, " already_scanned_exact")
-        return {"status": "skip", "info": info}
-
-    existing_canonical = find_canonical_by_sha256(conn, info["sha256"])
-
-    if not existing_canonical:
-        library_filename = build_library_filename(info)
-        new_id = insert_file_row(
-            conn, info,
-            is_canonical=1,
-            is_duplicate=0,
-            library_filename=library_filename
+def insert_file_row(conn, info, is_canonical, is_duplicate,
+                    duplicate_of_file_id=None,
+                    duplicate_of_path=None,
+                    duplicate_of_library_filename=None,
+                    library_filename=None):
+    cur = conn.execute("""
+        INSERT INTO files (
+            source_path, sha256, short_sha256, file_size, mtime_epoch, ctime_epoch,
+            media_type, extension,
+            is_canonical, is_duplicate, duplicate_of_file_id, duplicate_of_path,
+            duplicate_of_library_filename, canonical_score,
+            library_filename, library_realpath,
+            capture_time, capture_time_source,
+            datetime_original, subsec_datetime_original,
+            create_date, subsec_create_date,
+            gps_datetime, modify_date, file_modify_date,
+            make, model, lens_model,
+            image_width, image_height,
+            gps_latitude, gps_longitude,
+            exif_json
+        ) VALUES (
+            ?, ?, ?, ?, ?, ?,
+            ?, ?,
+            ?, ?, ?, ?,
+            ?, ?,
+            ?, NULL,
+            ?, ?,
+            ?, ?,
+            ?, ?,
+            ?, ?, ?,
+            ?, ?, ?,
+            ?, ?,
+            ?, ?,
+            ?
         )
-        print_result("CANONICAL", info, f" LIBRARY_FILENAME={library_filename} ID={new_id}")
-        return {"status": "canonical", "info": info, "id": new_id, "library_filename": library_filename}
-
-    if is_new_file_better_canonical(info, existing_canonical):
-        new_library_filename = build_library_filename(info)
-
-        new_id = insert_file_row(
-            conn, info,
-            is_canonical=1,
-            is_duplicate=0,
-            library_filename=new_library_filename
-        )
-
-        demote_row_to_duplicate(
-            conn,
-            existing_canonical["id"],
-            new_id,
-            info["source_path"],
-            new_library_filename
-        )
-
-        reassign_duplicates_to_canonical(
-            conn,
-            info["sha256"],
-            new_id,
-            info["source_path"],
-            new_library_filename
-        )
-
-        print_result(
-            "PROMOTED",
-            info,
-            f" NEW_ID={new_id} LIBRARY_FILENAME={new_library_filename} "
-            f"OLD_CANONICAL_ID={existing_canonical['id']} OLD_SOURCE={existing_canonical['source_path']}"
-        )
-        return {"status": "promoted", "info": info, "id": new_id, "library_filename": new_library_filename}
-
-    dup_id = insert_file_row(
-        conn, info,
-        is_canonical=0,
-        is_duplicate=1,
-        duplicate_of_file_id=existing_canonical["id"],
-        duplicate_of_path=existing_canonical["source_path"],
-        duplicate_of_library_filename=existing_canonical["library_filename"],
-        library_filename=None
-    )
-    print_result(
-        "DUPLICATE",
-        info,
-        f" score={info['canonical_score']} <= current={existing_canonical['canonical_score']} "
-        f"CANONICAL_ID={existing_canonical['id']} "
-        f"CANONICAL_SOURCE={existing_canonical['source_path']} "
-        f"CANONICAL_LIBRARY_FILENAME={existing_canonical['library_filename']} "
-        f"ID={dup_id}"
-    )
-    return {"status": "duplicate", "info": info, "id": dup_id}
+    """, (
+        info["source_path"], info["sha256"], info["short_sha256"], info["file_size"], info["mtime_epoch"], info["ctime_epoch"],
+        info["media_type"], info["extension"],
+        is_canonical, is_duplicate, duplicate_of_file_id, duplicate_of_path,
+        duplicate_of_library_filename, info["canonical_score"],
+        library_filename,
+        info["capture_time"], info["capture_time_source"],
+        info["datetime_original"], info["subsec_datetime_original"],
+        info["create_date"], info["subsec_create_date"],
+        info["gps_datetime"], info["modify_date"], info["file_modify_date"],
+        info["make"], info["model"], info["lens_model"],
+        info["image_width"], info["image_height"],
+        info["gps_latitude"], info["gps_longitude"],
+        info["exif_json"]
+    ))
+    conn.commit()
+    return cur.lastrowid
