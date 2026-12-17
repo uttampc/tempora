@@ -1,88 +1,116 @@
 git -C time-mgmt-backend.git/ push --mirror http://192.168.1.101:4567:/uttam/time-mgmt-backend.git
 fatal: unable to access 'http://192.168.1.101:4567:/uttam/time-mgmt-backend.git/': URL rejected: Port number was not a decimal number between 0 and 65535
 
+sqlite> .schema files
+CREATE TABLE files (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        source_path TEXT NOT NULL,
+        sha256 TEXT NOT NULL,
+        short_sha256 TEXT,
+        file_size INTEGER,
+        mtime_epoch REAL,
+        ctime_epoch REAL,
+        media_type TEXT,
+        extension TEXT,
 
-===========================================================
-DB REVIEW: SUMMARY COUNTS
-============================================================
-total_rows  canonical_rows  duplicate_rows
-----------  --------------  --------------
-16846       15459           1387          
+        is_canonical INTEGER DEFAULT 0,
+        is_duplicate INTEGER DEFAULT 0,
+        duplicate_of_file_id INTEGER,
+        duplicate_of_path TEXT,
+        duplicate_of_library_filename TEXT,
+        canonical_score INTEGER DEFAULT 0,
 
-============================================================
-DB REVIEW: DUPLICATE GROUP COUNT
-============================================================
-duplicate_groups
-----------------
-754             
+        library_filename TEXT,
+        library_realpath TEXT,
 
-============================================================
-CHECK: EACH SHA256 HAS EXACTLY ONE CANONICAL
-Expect: no rows
-============================================================
+        capture_time TEXT,
+        capture_time_source TEXT,
 
-============================================================
-CHECK: DUPLICATES SHOULD NOT HAVE library_filename
-Expect: no rows
-============================================================
+        datetime_original TEXT,
+        subsec_datetime_original TEXT,
+        create_date TEXT,
+        subsec_create_date TEXT,
+        gps_datetime TEXT,
+        modify_date TEXT,
+        file_modify_date TEXT,
 
-============================================================
-CHECK: CANONICALS SHOULD HAVE library_filename
-Expect: no rows
-============================================================
+        make TEXT,
+        model TEXT,
+        lens_model TEXT,
 
-============================================================
-CHECK: DUPLICATE LINKS MUST POINT TO REAL ROWS
-Expect: no rows
-============================================================
+        image_width INTEGER,
+        image_height INTEGER,
 
-============================================================
-CHECK: duplicate_of_path MUST MATCH canonical source_path
-Expect: no rows
-============================================================
+        gps_latitude TEXT,
+        gps_longitude TEXT,
 
-============================================================
-CHECK: duplicate_of_library_filename MUST MATCH canonical
-Expect: no rows
-============================================================
+        exif_json TEXT
+    , is_empty_file INTERGER DEFAULT 0);
 
-============================================================
-DUPLICATE GROUPS OVERVIEW
-============================================================
-sha256                                                        total_rows  duplicate_count  canonical_count  min_score  max_score
-------------------------------------------------------------  ----------  ---------------  ---------------  ---------  ---------
-e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852  289         288              1                0          0        
-b855                                                                                                                            
 
-3996d6da97665b5f2da1a1333da1f69d6b5159d73a3dba979cadf1d6722a  52          51               1                3          3        
-c658                                                                                                                            
+def init_db(conn):
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS files (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        source_path TEXT NOT NULL,
+        sha256 TEXT NOT NULL,
+        short_sha256 TEXT,
+        file_size INTEGER,
+        mtime_epoch REAL,
+        ctime_epoch REAL,
+        media_type TEXT,
+        extension TEXT,
+        is_empty_file INTEGER DEFAULT 0,
+...
 
-a58812a7783ac0227596610f95047b59ef896c05430c4e8f75a35787f7a9  19          18               1                18         18       
-28af                                                                                                                            
 
-afbddb4c99c48d90d7a6260524718e262a848fd26b14c9894a462bfd46b6  19          18               1                18         18       
-790c                                                                                                                            
+def build_info(path):
+    st = os.stat(path)
+    meta = run_exiftool(path)
+    ext = os.path.splitext(path)[1].lower()
+    media_type = detect_media_type(path)
+    sha = sha256_file(path)
 
-c3be82b0ec866f3354b50e4d1a92cb424b7e39358624126ae796c1899031  19          18               1                18         18       
-e490                                                                                                                            
+    capture_time, capture_time_source = pick_capture_time(meta)
 
-c43355b3f5950a7c37bb0dca8acdae907abe40e9d694b0844ba27369b0ad  19          18               1                18         18       
-c860                                                                                                                            
+    info = {       
+        "source_path": path,
+        "sha256": sha,
+        "short_sha256": sha[:12],
+        "file_size": st.st_size,
+        "mtime_epoch": st.st_mtime,
+        "ctime_epoch": st.st_ctime,
+        "media_type": media_type,
+        "extension": ext,
 
-d588f77b57daaad7f1f4b56b070f2ecbc07a1e1c947fb7ddd273148d8f18  19          18               1                18         18       
-079f                                                                                                                            
+        "capture_time": capture_time,
+        "capture_time_source": capture_time_source,
 
-d8e4cead748640c800ca6c5eba985b42ddcea691a6763a67aee80826d4f8  19          18               1                18         18       
-89a3                                                                                                                            
+        "datetime_original": meta.get("DateTimeOriginal"),
+        "subsec_datetime_original": meta.get("SubSecDateTimeOriginal"),
+        "create_date": meta.get("CreateDate"),
+        "subsec_create_date": meta.get("SubSecCreateDate"),
+        "gps_datetime": meta.get("GPSDateTime"),
+        "modify_date": meta.get("ModifyDate"),
+        "file_modify_date": meta.get("FileModifyDate"),
 
-db86d769eb995f6e1f3deba0b084897b095d85e90634c20abdb28790a352  19          18               1                18         18       
-9036                                                                                                                            
+        "make": meta.get("Make"),
+        "model": meta.get("Model"),
+        "lens_model": meta.get("LensModel"),
 
-a57c8e1aae433004c6891b310d32999ac68a5914c9c393ade08d760b0cca  16          15               1                18         18       
-e051                                                                                                                            
+        "image_width": safe_int(meta.get("ImageWidth")),
+        "image_height": safe_int(meta.get("ImageHeight")),
 
-26f7302bf2b4db8450bd27499a5b708bf4196fdc51c0031a0f01da7719cc  15          14               1                18         18       
-330d                                                                                                                            
+        "gps_latitude": str(meta.get("GPSLatitude")) if meta.get("GPSLatitude") is not None else None,
+        "gps_longitude": str(meta.get("GPSLongitude")) if meta.get("GPSLongitude") is not None else None,
 
-f81c4f284d788ce9f4bdd1a03833cbe57fd1f9cae7c6c5218bffe321e107  14          13               1                3          3        
-e711                                                                                                                            
+        "exif_json": json.dumps(meta, ensure_ascii=False),
+    }
+
+    info["canonical_score"] = compute_canonical_score({
+        **meta,
+        "gps_latitude": info["gps_latitude"],
+        "gps_longitude": info["gps_longitude"],
+    })
+    return info
+
