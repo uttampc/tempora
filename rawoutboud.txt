@@ -1,19 +1,49 @@
 git -C time-mgmt-backend.git/ push --mirror http://192.168.1.101:4567:/uttam/time-mgmt-backend.git
 fatal: unable to access 'http://192.168.1.101:4567:/uttam/time-mgmt-backend.git/': URL rejected: Port number was not a decimal number between 0 and 65535
 
-def find_exact_existing_scan(conn, info):
-    return conn.execute("""
-        SELECT *
-        FROM files
-        WHERE source_path = ?
-          AND sha256 = ?
-          AND file_size = ?
-          AND mtime_epoch = ?
-        ORDER BY id DESC
-        LIMIT 1
-    """, (
-        info["source_path"],
-        info["sha256"],
-        info["file_size"],
-        info["mtime_epoch"],
-    )).fetchone()
+sqlite> .schema files
+CREATE TABLE files (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        source_path TEXT NOT NULL,
+        sha256 TEXT,
+        short_sha256 TEXT,
+        file_size INTEGER,
+        mtime_epoch REAL,
+        ctime_epoch REAL,
+        media_type TEXT,
+        extension TEXT,
+
+        is_empty_file INTEGER DEFAULT 0,
+        is_canonical INTEGER DEFAULT 0,
+        is_duplicate INTEGER DEFAULT 0,
+        duplicate_of_file_id INTEGER,
+        duplicate_of_path TEXT,
+        duplicate_of_library_filename TEXT,
+        canonical_score INTEGER DEFAULT 0,
+
+        library_filename TEXT,
+        library_realpath TEXT,
+
+        capture_time TEXT,
+        capture_time_source TEXT,
+
+        datetime_original TEXT,
+        subsec_datetime_original TEXT,
+        create_date TEXT,
+        subsec_create_date TEXT,
+        gps_datetime TEXT,
+        modify_date TEXT,
+        file_modify_date TEXT,
+
+        make TEXT,
+        model TEXT,
+        lens_model TEXT,
+
+        image_width INTEGER,
+        image_height INTEGER,
+
+        gps_latitude TEXT,
+        gps_longitude TEXT,
+
+        exif_json TEXT
+    );
