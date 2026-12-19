@@ -1,35 +1,58 @@
 git -C time-mgmt-backend.git/ push --mirror http://192.168.1.101:4567:/uttam/time-mgmt-backend.git
 fatal: unable to access 'http://192.168.1.101:4567:/uttam/time-mgmt-backend.git/': URL rejected: Port number was not a decimal number between 0 and 65535
+{% extends "base.html" %}
 
-I can see the image when opened in a new tab as http://192.168.1.101:9000/media/1436, its android's ic_launcher.png file.
+{% block content %}
+<section>
+  <h2>Duplicate Groups</h2>
 
-$ curl -v http://192.168.1.101:9000/media/1436 -o /tmp/m1436
-  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
-                                 Dload  Upload   Total   Spent    Left  Speed
-  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0*   Trying 192.168.1.101:9000...
-* Connected to 192.168.1.101 (192.168.1.101) port 9000
-* using HTTP/1.x
-> GET /media/1436 HTTP/1.1
-> Host: 192.168.1.101:9000
-> User-Agent: curl/8.14.1
-> Accept: */*
-> 
-* Request completely sent off
-< HTTP/1.1 200 OK
-< Server: Werkzeug/3.1.9 Python/3.13.5
-< Date: Sat, 19 Dec 2026 00:51:49 GMT
-< Content-Disposition: inline; filename=ic_launcher.png
-< Content-Type: image/png
-< Content-Length: 24777
-< Last-Modified: Sun, 09 Jul 2023 19:59:46 GMT
-< Cache-Control: no-cache
-< ETag: "1688932786.89-24777-2297967957"
-< Date: Sat, 19 Dec 2026 00:51:49 GMT
-< Accept-Ranges: bytes
-< Connection: close
-< 
-{ [8192 bytes data]
-100 24777  100 24777    0     0  10.6M      0 --:--:-- --:--:-- --:--:-- 11.8M
-* shutting down connection #0
-$ file /tmp/m1436 
-/tmp/m1436: PNG image data, 144 x 144, 8-bit/color RGBA, non-interlaced
+  {% if not groups %}
+    <p>No duplicate groups found.</p>
+  {% else %}
+    <div class="groups-grid">
+      {% for g in groups %}
+        <a class="group-link" href="{{ url_for('duplicate_detail', canonical_file_id=g.canonical_file_id) }}">
+          <article class="group-card">
+            <div class="stack">
+              <div class="stack-card stack-back stack-back-2"></div>
+              <div class="stack-card stack-back stack-back-1"></div>
+              <div class="stack-card stack-front">
+                {% if g.media_type == 'photos' %}
+                    <img class="thumb-image" src="{{ url_for('media_file', file_id=g.canonical_file_id) }}" alt="">
+                {$ else %}
+                    <div class="thumb placeholder">{{ g.media_type }}</div>
+                {% endif %}
+              </div>
+              <div class="count-badge">+{{ g.duplicate_count }}</div>
+            </div>
+
+            <div class="group-meta">
+              <div class="group-title">
+                {{ g.canonical_path|basename }}
+              </div>
+              <div class="group-sub">
+                {{ g.media_type }}{% if g.extension %} · .{{ g.extension }}{% endif %} · score {{ g.canonical_score }}
+              </div>
+              <div class="group-sub">
+                {% if g.image_width and g.image_height %}
+                  {{ g.image_width }}×{{ g.image_height }} ·
+                {% endif %}
+                {{ g.file_size }} bytes
+              </div>
+              {% if g.capture_time %}
+                <div class="group-sub">{{ g.capture_time }}</div>
+              {% endif %}
+              <div class="group-path">
+                {{ g.canonical_path }}
+              </div>
+              <div class="status-row">
+                <span class="status-badge status-new">new</span>
+              </div>
+            </div>
+          </article>
+        </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
