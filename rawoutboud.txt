@@ -1,6 +1,8 @@
 git -C time-mgmt-backend.git/ push --mirror http://192.168.1.101:4567:/uttam/time-mgmt-backend.git
 fatal: unable to access 'http://192.168.1.101:4567:/uttam/time-mgmt-backend.git/': URL rejected: Port number was not a decimal number between 0 and 65535
 
+/media/upawar/Seagate4TB/Pictures/Pictures/Pictures 2002-2015/iPhoto Library.migratedphotolibrary/Data.noindex/2008/My Documents/._AMD_PCE_Team1_face0.jpg
+photos .jpg
 
 $ curl -I http://192.168.1.101:9000/media/908                              
 HTTP/1.1 200 OK                                                                                                                
