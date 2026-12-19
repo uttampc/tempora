@@ -2,57 +2,19 @@ git -C time-mgmt-backend.git/ push --mirror http://192.168.1.101:4567:/uttam/tim
 fatal: unable to access 'http://192.168.1.101:4567:/uttam/time-mgmt-backend.git/': URL rejected: Port number was not a decimal number between 0 and 65535
 {% extends "base.html" %}
 
-{% block content %}
-<section>
-  <h2>Duplicate Groups</h2>
-
-  {% if not groups %}
-    <p>No duplicate groups found.</p>
-  {% else %}
-    <div class="groups-grid">
-      {% for g in groups %}
-        <a class="group-link" href="{{ url_for('duplicate_detail', canonical_file_id=g.canonical_file_id) }}">
-          <article class="group-card">
-            <div class="stack">
-              <div class="stack-card stack-back stack-back-2"></div>
-              <div class="stack-card stack-back stack-back-1"></div>
-              <div class="stack-card stack-front">
-                {% if g.media_type == 'photos' %}
-                    <img class="thumb-image" src="{{ url_for('media_file', file_id=g.canonical_file_id) }}" alt="">
-                {$ else %}
-                    <div class="thumb placeholder">{{ g.media_type }}</div>
-                {% endif %}
-              </div>
-              <div class="count-badge">+{{ g.duplicate_count }}</div>
-            </div>
-
-            <div class="group-meta">
-              <div class="group-title">
-                {{ g.canonical_path|basename }}
-              </div>
-              <div class="group-sub">
-                {{ g.media_type }}{% if g.extension %} · .{{ g.extension }}{% endif %} · score {{ g.canonical_score }}
-              </div>
-              <div class="group-sub">
-                {% if g.image_width and g.image_height %}
-                  {{ g.image_width }}×{{ g.image_height }} ·
-                {% endif %}
-                {{ g.file_size }} bytes
-              </div>
-              {% if g.capture_time %}
-                <div class="group-sub">{{ g.capture_time }}</div>
-              {% endif %}
-              <div class="group-path">
-                {{ g.canonical_path }}
-              </div>
-              <div class="status-row">
-                <span class="status-badge status-new">new</span>
-              </div>
-            </div>
-          </article>
-        </a>
-      {% endfor %}
+  <h3>Canonical</h3>
+  <article class="file-card canonical-card">
+    <div class="preview-panel">
+        {% if canonical.media_type == 'photos' %}
+        <img
+          class="large-image"
+          src="{{ url_for('media_file', file_id=canonical.id) }}"
+          alt="{{ canonical.source_path|basename }}">
+        {% else %}
+            <div class="preview-placeholder">{{ canonical.media_type }}</div>
+        {% endif %}
     </div>
-  {% endif %}
-</section>
-{% endblock %}
+    <div class="file-meta">
+      <div><strong>{{ canonical.source_path|basename }}</strong></div>
+...
+...
