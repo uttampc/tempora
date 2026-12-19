@@ -1,50 +1,35 @@
 git -C time-mgmt-backend.git/ push --mirror http://192.168.1.101:4567:/uttam/time-mgmt-backend.git
 fatal: unable to access 'http://192.168.1.101:4567:/uttam/time-mgmt-backend.git/': URL rejected: Port number was not a decimal number between 0 and 65535
 
-/media/upawar/Seagate4TB/Pictures/Pictures/Pictures 2002-2015/iPhoto Library.migratedphotolibrary/Data.noindex/2008/My Documents/._AMD_PCE_Team1_face0.jpg
-photos .jpg
+I can see the image when opened in a new tab as http://192.168.1.101:9000/media/1436, its android's ic_launcher.png file.
 
-$ curl -I http://192.168.1.101:9000/media/908                              
-HTTP/1.1 200 OK                                                                                                                
-Server: Werkzeug/3.1.9 Python/3.13.5                                                                                           
-Date: Sat, 19 Dec 2026 00:29:36 GMT                                                                                            
-Content-Disposition: inline; filename=._AMD_PCE_Team1_face0.jpg                                               
-Content-Type: image/jpeg                                                                                                       
-Content-Length: 4096                                           
-Last-Modified: Mon, 10 Jul 2023 18:21:13 GMT                     
-Cache-Control: no-cache      
-ETag: "1689013273.43-4096-2415212059"                            
-Date: Sat, 19 Dec 2026 00:29:36 GMT                            
-Accept-Ranges: bytes                                           
-Connection: close                                                                                                              
-                                                                                                                               
-upawar@imac-debian:~/projects/cloud-organizer/viewer$ curl -v http://192.168.1.101:9000/media/908 -o /tmp/m908                 
-  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current                                                
-                                 Dload  Upload   Total   Spent    Left  Speed                                                  
+$ curl -v http://192.168.1.101:9000/media/1436 -o /tmp/m1436
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
   0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0*   Trying 192.168.1.101:9000...
-* Connected to 192.168.1.101 (192.168.1.101) port 9000         
-* using HTTP/1.x                                               
-> GET /media/908 HTTP/1.1                                      
-> Host: 192.168.1.101:9000                                     
-> User-Agent: curl/8.14.1                                      
-> Accept: */*                                                                                                                  
->                                                                                                                              
-* Request completely sent off                                                                                                  
-< HTTP/1.1 200 OK                                                                                                              
-< Server: Werkzeug/3.1.9 Python/3.13.5                                                                                         
-< Date: Sat, 19 Dec 2026 00:30:01 GMT                                                                                          
-< Content-Disposition: inline; filename=._AMD_PCE_Team1_face0.jpg                                                              
-< Content-Type: image/jpeg                                                                                                     
-< Content-Length: 4096                                                                                                         
-< Last-Modified: Mon, 10 Jul 2023 18:21:13 GMT                                                                                 
-< Cache-Control: no-cache                                      
-< ETag: "1689013273.43-4096-2415212059"               
-< Date: Sat, 19 Dec 2026 00:30:01 GMT                            
-< Accept-Ranges: bytes                                           
-< Connection: close                                              
-<                                                                
-{ [4096 bytes data]                                              
-100  4096  100  4096    0     0  1719k      0 --:--:-- --:--:-- --:--:-- 2000k                                                    
-* shutting down connection #0                                    
-upawar@imac-debian:~/projects/cloud-organizer/viewer$ file /tmp/m908                                                              
-/tmp/m908: AppleDouble encoded Macintosh file                    
+* Connected to 192.168.1.101 (192.168.1.101) port 9000
+* using HTTP/1.x
+> GET /media/1436 HTTP/1.1
+> Host: 192.168.1.101:9000
+> User-Agent: curl/8.14.1
+> Accept: */*
+> 
+* Request completely sent off
+< HTTP/1.1 200 OK
+< Server: Werkzeug/3.1.9 Python/3.13.5
+< Date: Sat, 19 Dec 2026 00:51:49 GMT
+< Content-Disposition: inline; filename=ic_launcher.png
+< Content-Type: image/png
+< Content-Length: 24777
+< Last-Modified: Sun, 09 Jul 2023 19:59:46 GMT
+< Cache-Control: no-cache
+< ETag: "1688932786.89-24777-2297967957"
+< Date: Sat, 19 Dec 2026 00:51:49 GMT
+< Accept-Ranges: bytes
+< Connection: close
+< 
+{ [8192 bytes data]
+100 24777  100 24777    0     0  10.6M      0 --:--:-- --:--:-- --:--:-- 11.8M
+* shutting down connection #0
+$ file /tmp/m1436 
+/tmp/m1436: PNG image data, 144 x 144, 8-bit/color RGBA, non-interlaced
