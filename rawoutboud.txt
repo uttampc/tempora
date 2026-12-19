@@ -1,49 +1,48 @@
 git -C time-mgmt-backend.git/ push --mirror http://192.168.1.101:4567:/uttam/time-mgmt-backend.git
 fatal: unable to access 'http://192.168.1.101:4567:/uttam/time-mgmt-backend.git/': URL rejected: Port number was not a decimal number between 0 and 65535
 
-sqlite> .schema files
-CREATE TABLE files (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        source_path TEXT NOT NULL,
-        sha256 TEXT,
-        short_sha256 TEXT,
-        file_size INTEGER,
-        mtime_epoch REAL,
-        ctime_epoch REAL,
-        media_type TEXT,
-        extension TEXT,
 
-        is_empty_file INTEGER DEFAULT 0,
-        is_canonical INTEGER DEFAULT 0,
-        is_duplicate INTEGER DEFAULT 0,
-        duplicate_of_file_id INTEGER,
-        duplicate_of_path TEXT,
-        duplicate_of_library_filename TEXT,
-        canonical_score INTEGER DEFAULT 0,
-
-        library_filename TEXT,
-        library_realpath TEXT,
-
-        capture_time TEXT,
-        capture_time_source TEXT,
-
-        datetime_original TEXT,
-        subsec_datetime_original TEXT,
-        create_date TEXT,
-        subsec_create_date TEXT,
-        gps_datetime TEXT,
-        modify_date TEXT,
-        file_modify_date TEXT,
-
-        make TEXT,
-        model TEXT,
-        lens_model TEXT,
-
-        image_width INTEGER,
-        image_height INTEGER,
-
-        gps_latitude TEXT,
-        gps_longitude TEXT,
-
-        exif_json TEXT
-    );
+$ curl -I http://192.168.1.101:9000/media/908                              
+HTTP/1.1 200 OK                                                                                                                
+Server: Werkzeug/3.1.9 Python/3.13.5                                                                                           
+Date: Sat, 19 Dec 2026 00:29:36 GMT                                                                                            
+Content-Disposition: inline; filename=._AMD_PCE_Team1_face0.jpg                                               
+Content-Type: image/jpeg                                                                                                       
+Content-Length: 4096                                           
+Last-Modified: Mon, 10 Jul 2023 18:21:13 GMT                     
+Cache-Control: no-cache      
+ETag: "1689013273.43-4096-2415212059"                            
+Date: Sat, 19 Dec 2026 00:29:36 GMT                            
+Accept-Ranges: bytes                                           
+Connection: close                                                                                                              
+                                                                                                                               
+upawar@imac-debian:~/projects/cloud-organizer/viewer$ curl -v http://192.168.1.101:9000/media/908 -o /tmp/m908                 
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current                                                
+                                 Dload  Upload   Total   Spent    Left  Speed                                                  
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0*   Trying 192.168.1.101:9000...
+* Connected to 192.168.1.101 (192.168.1.101) port 9000         
+* using HTTP/1.x                                               
+> GET /media/908 HTTP/1.1                                      
+> Host: 192.168.1.101:9000                                     
+> User-Agent: curl/8.14.1                                      
+> Accept: */*                                                                                                                  
+>                                                                                                                              
+* Request completely sent off                                                                                                  
+< HTTP/1.1 200 OK                                                                                                              
+< Server: Werkzeug/3.1.9 Python/3.13.5                                                                                         
+< Date: Sat, 19 Dec 2026 00:30:01 GMT                                                                                          
+< Content-Disposition: inline; filename=._AMD_PCE_Team1_face0.jpg                                                              
+< Content-Type: image/jpeg                                                                                                     
+< Content-Length: 4096                                                                                                         
+< Last-Modified: Mon, 10 Jul 2023 18:21:13 GMT                                                                                 
+< Cache-Control: no-cache                                      
+< ETag: "1689013273.43-4096-2415212059"               
+< Date: Sat, 19 Dec 2026 00:30:01 GMT                            
+< Accept-Ranges: bytes                                           
+< Connection: close                                              
+<                                                                
+{ [4096 bytes data]                                              
+100  4096  100  4096    0     0  1719k      0 --:--:-- --:--:-- --:--:-- 2000k                                                    
+* shutting down connection #0                                    
+upawar@imac-debian:~/projects/cloud-organizer/viewer$ file /tmp/m908                                                              
+/tmp/m908: AppleDouble encoded Macintosh file                    
