@@ -1,20 +1,56 @@
 git -C time-mgmt-backend.git/ push --mirror http://192.168.1.101:4567:/uttam/time-mgmt-backend.git
 fatal: unable to access 'http://192.168.1.101:4567:/uttam/time-mgmt-backend.git/': URL rejected: Port number was not a decimal number between 0 and 65535
-{% extends "base.html" %}
+===
+sqlite> .schema files
+CREATE TABLE files (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        source_path TEXT NOT NULL,
+        sha256 TEXT,
+        short_sha256 TEXT,
+        file_size INTEGER,
+        mtime_epoch REAL,
+        ctime_epoch REAL,
+        media_type TEXT,
+        extension TEXT,
 
-  <h3>Canonical</h3>
-  <article class="file-card canonical-card">
-    <div class="preview-panel">
-        {% if canonical.media_type == 'photos' %}
-        <img
-          class="large-image"
-          src="{{ url_for('media_file', file_id=canonical.id) }}"
-          alt="{{ canonical.source_path|basename }}">
-        {% else %}
-            <div class="preview-placeholder">{{ canonical.media_type }}</div>
-        {% endif %}
-    </div>
-    <div class="file-meta">
-      <div><strong>{{ canonical.source_path|basename }}</strong></div>
-...
-...
+        is_empty_file INTEGER DEFAULT 0,
+        is_canonical INTEGER DEFAULT 0,
+        is_duplicate INTEGER DEFAULT 0,
+        duplicate_of_file_id INTEGER,
+        duplicate_of_path TEXT,
+        duplicate_of_library_filename TEXT,
+        canonical_score INTEGER DEFAULT 0,
+
+        library_filename TEXT,
+        library_realpath TEXT,
+
+        capture_time TEXT,
+        capture_time_source TEXT,
+
+        datetime_original TEXT,
+        subsec_datetime_original TEXT,
+        create_date TEXT,
+        subsec_create_date TEXT,
+        gps_datetime TEXT,
+        modify_date TEXT,
+        file_modify_date TEXT,
+
+        make TEXT,
+        model TEXT,
+        lens_model TEXT,
+
+        image_width INTEGER,
+        image_height INTEGER,
+
+        gps_latitude TEXT,
+        gps_longitude TEXT,
+
+        exif_json TEXT
+    , marked_for_deletion INTEGER DEFAULT 0, review_status TEXT DEFAULT 'new', reviewed_at TEXT, review_note TEXT, mime_type TEXT, quarantine_path TEXT, deleted_at TEXT);
+CREATE INDEX idx_files_duplicate_of_file_id ON files(duplicate_of_file_id)
+;
+CREATE INDEX idx_files_is_duplicate ON files(is_duplicate);
+CREATE INDEX idx_files_is_canonical ON files(is_canonical);
+CREATE INDEX idx_files_marked_for_deletion ON files(marked_for_deletion);
+CREATE INDEX idx_files_review_status ON files(review_status);
+CREATE INDEX idx_files_mime_type ON files(mime_type);
