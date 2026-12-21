@@ -1,201 +1,44 @@
 git -C time-mgmt-backend.git/ push --mirror http://192.168.1.101:4567:/uttam/time-mgmt-backend.git
 fatal: unable to access 'http://192.168.1.101:4567:/uttam/time-mgmt-backend.git/': URL rejected: Port number was not a decimal number between 0 and 65535
-===
-def deletion_eligibility(file_row, library_root):
-    """
-    Returns (can_mark_delete: bool, reason: str|None)
-    """
-    library_root = app.config["LIBRARY_ROOT"]
-    if file_row.get("is_canonical"):
-        return False, "Canonical file cannot be marked for deletion."
+==
 
-    realpath = file_row.get("source_path") or file_row.get("library_realpath")
-    if not realpath:
-        return False, "No library path recorded."
+def make_unique_path(file_id, path):
+    if not os.path.exists(path):
+        return path
 
-    realpath_abs = os.path.abspath(realpath)
-    library_root_abs = os.path.abspath(library_root)
+    directory = os.path.dirname(path)
+    filename = os.path.basename(path)
+    stem, ext = os.path.splitext(filename)
+    safe_name = f"{stem}_{file_id}{ext}" 
+                    
+    while True: 
+        candidate = os.path.join(directory, f"{safe_name}") 
+        if not os.path.exists(candidate): 
+            return candidate 
+            
+def compute_quarantine_path(file_id, current_path, quarantine_root): 
+    if not current_path: 
+        raise ValueError("current_path is required") 
+    if not quarantine_root: 
+        raise ValueError("quarantine_root is required") 
+        
+    current_path = os.path.normpath(current_path)
+    quarantine_root = os.path.abspath(quarantine_root)
 
-    print("DEBUG: abs_realpath: ", realpath_abs);
-    print("DEBUG: library_root: ", library_root_abs);
-    if not os.path.exists(realpath_abs):
-        return False, "Source file is missing."
-
-    try:
-        common = os.path.commonpath([library_root_abs, realpath_abs])
-    except ValueError:
-        common = None
-
-    if common != library_root_abs:
-        return False, "File is outside managed library root."
-
-    if not os.access(realpath_abs, os.W_OK):
-        return False, "Permission: File can not be deleted."
-
-    return True, None
-
-#--
-@app.route("/delete-marked/review")
-def review_delete_marked():
-    conn = get_db()
-    rows = conn.execute("""
-        SELECT
-            id,
-            source_path,
-            library_realpath,
-            mime_type,
-            extension,
-            is_canonical,
-            duplicate_of_file_id,
-            marked_for_deletion
-        FROM files
-        WHERE marked_for_deletion = 1
-        ORDER BY source_path
-    """).fetchall()
-    conn.close()
-
-    rows = [dict(r) for r in rows]
-
-    library_root = app.config["LIBRARY_ROOT"]
-    quarantine_root = app.config["QUARANTINE_ROOT"]
-
-    review_rows = []
-
-    for r in rows:
-        warnings = []
-        realpath = r.get("source_path") or r.get("library_realpath")
-
-        print("DEBUG: realpath:", realpath)
-        r["preview_kind"] = preview_kind(r.get("mime_type"))
-        r["preview_label"] = preview_label(r.get("mime_type"), r.get("extension"))
-
-        if r.get("is_canonical"):
-            warnings.append("File is canonical and should not be deleted.")
-
-        if not realpath or not os.path.exists(realpath):
-            warnings.append("Source file is missing.")
-
-        quarantine_path = None
-
-        if realpath:
-            try:
-                rel_path = os.path.relpath(realpath, library_root)
-
-                # safety: reject paths escaping library root
-                if rel_path.startswith(".."):
-                    warnings.append("File is outside library root.")
-                else:
-                    quarantine_path = os.path.join(quarantine_root, rel_path)
-                    if os.path.exists(quarantine_path):
-                        warnings.append("Quarantine target already exists.")
-            except Exception as e:
-                warnings.append(f"Failed to compute quarantine path: {e}")
-
-        r["computed_quarantine_path"] = quarantine_path
-        r["warnings"] = warnings
-        r["can_move"] = len(warnings) == 0
-
-        review_rows.append(r)
-
-    return render_template("review_delete_marked.html", rows=review_rows)
-#---
-@app.route("/delete-marked/apply", methods=["POST"])
-def apply_delete_marked():
- 
-    conn = get_db()
-    rows = conn.execute("""
-        SELECT
-            id,
-            source_path,
-            library_realpath,
-            is_canonical,
-            marked_for_deletion
-        FROM files
-        WHERE marked_for_deletion = 1
-        ORDER BY source_path
-    """).fetchall()
-
-    rows = [dict(r) for r in rows]
-
-    library_root = os.path.abspath(app.config["LIBRARY_ROOT"])
-    quarantine_root = os.path.abspath(app.config["QUARANTINE_ROOT"])
-
-    moved = []
-    skipped = []
-    failed = []
-
-    for r in rows:
-        file_id = r["id"]
-        realpath = r.get("source_path") or r.get("library_realpath")
-
-        try:
-            if r.get("is_canonical"):
-                skipped.append((r, "File is canonical."))
+    if os.path.isabs(current_path):
+        rel_path = current_path.lstrip(os.sep)
+    else:
+        parts = []
+        for part in current_path.split(os.sep):
+            if part in ("", "."):
                 continue
+            if part == "..":
+                parts.append("__parent__")
+            else:
+                parts.append(part)
+        rel_path = os.path.join(*parts) if parts else "unnamed"
 
-            if not realpath:
-                skipped.append((r, "No library_realpath recorded."))
-                continue
-
-            realpath_abs = os.path.abspath(realpath)
-
-            if not os.path.exists(realpath_abs):
-                skipped.append((r, "Source file is missing."))
-                continue
-
-            # Must be inside managed library root
-            try:
-                common = os.path.commonpath([library_root, realpath_abs])
-            except ValueError:
-                common = None
-
-            if common != library_root:
-                skipped.append((r, "File is outside managed library root."))
-                continue
-
-            # Must be writable to support actual move/delete workflow
-            if not os.access(realpath_abs, os.W_OK):
-                skipped.append((r, "Source file is not writable (possibly read-only media)."))
-                continue
-          rel_path = os.path.relpath(realpath_abs, library_root)
-            target_path = os.path.join(quarantine_root, rel_path)
-            target_dir = os.path.dirname(target_path)
-
-            os.makedirs(target_dir, exist_ok=True)
-
-            if os.path.exists(target_path):
-                skipped.append((r, "Quarantine target already exists."))
-                continue
-
-            shutil.move(realpath_abs, target_path)
-
-            deleted_at = datetime.utcnow().isoformat(timespec="seconds") + "Z"
-
-            conn.execute("""
-                UPDATE files
-                SET
-                    quarantine_path = ?,
-                    deleted_at = ?,
-                    marked_for_deletion = 0
-                WHERE id = ?
-            """, (target_path, deleted_at, file_id))
-
-            moved.append((r, target_path))
-
-        except Exception as e:
-            failed.append((r, str(e)))
-
-    conn.commit()
-    conn.close()
-
-    return render_template(
-        "delete_marked_result.html",
-        moved=moved,
-        skipped=skipped,
-        failed=failed,
-    )
-
-
-
-
-
+    candidate = os.path.join(quarantine_root, rel_path)
+    q_path = make_unique_path(file_id, candidate)
+    print("DEBUG, q_path: ", q_path)
+    return q_path
