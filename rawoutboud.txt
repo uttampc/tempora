@@ -2,43 +2,32 @@ git -C time-mgmt-backend.git/ push --mirror http://192.168.1.101:4567:/uttam/tim
 fatal: unable to access 'http://192.168.1.101:4567:/uttam/time-mgmt-backend.git/': URL rejected: Port number was not a decimal number between 0 and 65535
 ==
 
-def make_unique_path(file_id, path):
-    if not os.path.exists(path):
-        return path
-
-    directory = os.path.dirname(path)
-    filename = os.path.basename(path)
-    stem, ext = os.path.splitext(filename)
-    safe_name = f"{stem}_{file_id}{ext}" 
-                    
-    while True: 
-        candidate = os.path.join(directory, f"{safe_name}") 
-        if not os.path.exists(candidate): 
-            return candidate 
-            
-def compute_quarantine_path(file_id, current_path, quarantine_root): 
-    if not current_path: 
-        raise ValueError("current_path is required") 
-    if not quarantine_root: 
-        raise ValueError("quarantine_root is required") 
-        
-    current_path = os.path.normpath(current_path)
-    quarantine_root = os.path.abspath(quarantine_root)
-
-    if os.path.isabs(current_path):
-        rel_path = current_path.lstrip(os.sep)
-    else:
-        parts = []
-        for part in current_path.split(os.sep):
-            if part in ("", "."):
-                continue
-            if part == "..":
-                parts.append("__parent__")
-            else:
-                parts.append(part)
-        rel_path = os.path.join(*parts) if parts else "unnamed"
-
-    candidate = os.path.join(quarantine_root, rel_path)
-    q_path = make_unique_path(file_id, candidate)
-    print("DEBUG, q_path: ", q_path)
-    return q_path
+       <article class="file-card">
+          <div class="preview-panel">
+            {% if f.quarantine_path %}
+                <div class="thumb placeholder">Deleted</div>
+            {% else %}
+              {% if f.preview_kind == 'image' %}
+                <img
+                  class="thumb-image"
+                  src="{{ url_for('media_file', file_id=f.id) }}"
+                  alt="{{ f.source_path|basename }}">
+              {% elif f.preview_kind == 'pdf' %}
+              <iframe
+                class="small-frame"
+                src="{{ url_for('media_file', file_id=f.id) }}"
+                title="{{ f.source_path|basename }}">
+              </iframe>
+              <div class="preview-actions">
+                <a href="{{ url_for('media_file', file_id=f.id) }}" target="_blank">Open PDF</a>
+              </div>
+              {% elif f.preview_kind == 'text' %}
+              <div class="text-preview-wrap">
+                <div class="text-preview">{{ f.text_snippet }}</div>
+              </div>
+              {% else %}
+                <div class="thumb placeholder">{{ f.preview_label }}</div>
+              {% endif %}
+            {% endif %}
+          </div>
+          <div class="file-meta">
