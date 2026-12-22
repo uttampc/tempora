@@ -1,78 +1,82 @@
 git -C time-mgmt-backend.git/ push --mirror http://192.168.1.101:4567:/uttam/time-mgmt-backend.git
 fatal: unable to access 'http://192.168.1.101:4567:/uttam/time-mgmt-backend.git/': URL rejected: Port number was not a decimal number between 0 and 65535
 ==
+@app.route("/files")
+def all_files():
+    conn = get_db()
 
-{% if not items %}
-  <p>{{ empty_message }}</p>
-{% else %}
-  <div class="groups-grid">
-    {% for g in items %}
-      <a class="group-link" href="{{ url_for('duplicate_detail', canonical_file_id=g.canonical_file_id, from_page=from_page) }}">
-        <article class="group-card">
-          <div class="stack">
-            {% if g.duplicate_count > 0 %}
-              <div class="stack-card stack-back stack-back-2"></div>
-              <div class="stack-card stack-back stack-back-1"></div>
-            {% endif %}
-    
-            <div class="stack-card stack-front">
-              {% if g.preview_kind == 'image' %}
-                <img
-                  class="thumb-image"
-                  src="{{ url_for('media_file', file_id=g.canonical_file_id) }}"
-                  alt="{{ g.canonical_path|basename if g.canonical_path else '' }}"
-                >
-              {% elif g.preview_kind == 'pdf' %}
-                <div class="thumb placeholder">{{ g.preview_label or 'PDF' }}</div>
-              {% elif g.preview_kind == 'text' %}
-                <div class="thumb placeholder">{{ g.preview_label }}</div>
-              {% elif g.preview_kind == 'video' %}
-                <div class="thumb placeholder">VIDEO</div>
-              {% elif g.preview_kind == 'audio' %}
-                <div class="thumb placeholder">AUDIO</div>
-              {% else %}
-                <div class="thumb placeholder">{{ g.preview_label }}</div>
-              {% endif %}
-            </div>
+    rows = conn.execute("""
+        SELECT
+            f.id AS canonical_file_id,
+            f.source_path AS canonical_path,
+            f.library_realpath AS canonical_library_path,
+            f.media_type,
+            f.mime_type,
+            f.extension,
+            f.file_size,
+            COUNT(d.id) AS duplicate_count
+        FROM files f
+        LEFT JOIN files d
+            ON d.duplicate_of_file_id = f.id
+        WHERE f.is_canonical = 1
+        GROUP BY
+            f.id,
+            f.source_path,
+            f.library_realpath,
+            f.media_type,
+            f.mime_type,
+            f.extension,
+            f.file_size
+        ORDER BY f.source_path
+    """).fetchall()
 
-            {% if g.duplicate_count > 0 %}
-              <div class="count-badge">+{{ g.duplicate_count }}</div>
-            {% endif %}
-          </div>
+    rows = [dict(r) for r in rows]
+    for r in rows:
+        r["preview_kind"] = preview_kind(r.get("mime_type"))
+        r["preview_label"] = preview_label(r.get("mime_type"), r.get("extension"))
 
-          {% if show_status %}
-            <div class="group-meta">
-              <div class="status-row">
-                {% if g.duplicate_count > 0 %}
-                  <span class="status-badge status-new">{{ g.duplicate_count }} duplicates</span>
-                {% else %}
-                  <span class="status-badge">single copy</span>
-                {% endif %}
-              </div>
-            </div>
-          {% endif %}
-        </article>
-      </a>
-    {% endfor %}
-  </div>
-{% endif %}
+    conn.close()
+    return render_template("all_files.html", rows=rows)
 
---
 
-{% extends "base.html" %}
+@app.route("/duplicates")
+def duplicates():
+    conn = get_db()
 
-{% block content %}
-<section>
-  <h2>All Files</h2>
+    groups = conn.execute("""
+        SELECT
+            f.id AS canonical_file_id,
+            f.source_path AS canonical_path,
+            COALESCE(f.media_type, 'unknown') AS media_type,
+            COALESCE(f.mime_type, 'generic') AS mime_type,
+            COALESCE(f.extension, '') AS extension,
+            COALESCE(f.canonical_score, 0) AS canonical_score,
+            COALESCE(f.capture_time, '') AS capture_time,
+            COALESCE(f.file_size, 0) AS file_size,
+            COALESCE(f.image_width, 0) AS image_width,
+            COALESCE(f.image_height, 0) AS image_height,
+            COUNT(d.id) AS duplicate_count
+        FROM files f
+        JOIN files d
+            ON d.duplicate_of_file_id = f.id
+        GROUP BY
+            f.id,
+            f.source_path,
+            f.media_type,
+            f.mime_type,
+            f.extension,
+            f.canonical_score,
+            f.capture_time,
+            f.file_size,
+            f.image_width,
+            f.image_height
+        ORDER BY duplicate_count DESC, f.id DESC
+    """).fetchall()
 
-  {% with
-    items=rows,
-    from_page='files',
-    empty_message='No files found.',
-    show_status=True
-  %}
-    {% include "_group_grid.html" %}
-  {% endwith %}
-</section>
-{% endblock %}
+    groups = [dict(g) for g in groups]
+    for g in groups:
+        g["preview_kind"] = preview_kind(g.get("mime_type"))
+        g["preview_label"] = preview_label(g.get("mime_type"), g.get("extension"))
 
+    conn.close()
+    return render_template("duplicates.html", groups=groups)
