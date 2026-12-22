@@ -2,72 +2,107 @@ git -C time-mgmt-backend.git/ push --mirror http://192.168.1.101:4567:/uttam/tim
 fatal: unable to access 'http://192.168.1.101:4567:/uttam/time-mgmt-backend.git/': URL rejected: Port number was not a decimal number between 0 and 65535
 ==
 
-       {% extends "base.html" %}
+all_files.html
+{% extends "base.html" %}
 
 {% block content %}
 <section>
-  <h2>Dashboard</h2>
+  <h2>All Files</h2>
 
-  <div class="stats-grid">
-    <div class="stat-card">
-      <div class="stat-label">Total files</div>
-      <div class="stat-value">{{ total_files }}</div>
-    </div>
+  {% if not rows %}
+    <p>No canonical files found.</p>
+  {% else %}
+    <div class="groups-grid">
+      {% for g in rows %}
+        <a class="group-link" href="{{ url_for('duplicate_detail', canonical_file_id=g.canonical_file_id, from_page='files') }}">
+          <article class="group-card">
+            <div class="stack">
+              {% if g.duplicate_count > 0 %}
+                <div class="stack-card stack-back stack-back-2"></div>
+                <div class="stack-card stack-back stack-back-1"></div>
+              {% endif %}
 
-    <div class="stat-card">
-      <div class="stat-label">Canonical files</div>
-      <div class="stat-value">{{ canonical_files }}</div>
-    </div>
+              <div class="stack-card stack-front">
+                {% if g.preview_kind == 'image' %}
+                    <img class="thumb-image" src="{{ url_for('media_file', file_id=g.canonical_file_id) }}" alt="">
+                {% elif g.preview_kind == 'pdf' %}
+                    <div class="thumb placeholder">PDF</div>
+                {% elif g.preview_kind == 'text' %}
+                    <div class="thumb placeholder">{{ g.preview_label }}</div>
+                {% elif g.preview_kind == 'video' %}
+                    <div class="thumb placeholder">VIDEO</div>
+                {% elif g.preview_kind == 'audio' %}
+                    <div class="thumb placeholder">AUDIO</div>
+                {% else %}
+                    <div class="thumb placeholder">{{ g.preview_label }}</div>
+                {% endif %}
+              </div>
 
-    <div class="stat-card">
-      <div class="stat-label">Total Empty files</div>
-      <div class="stat-value">{{ total_empty_files }}</div>
-    </div>
+              {% if g.duplicate_count > 0 %}
+                <div class="count-badge">+{{ g.duplicate_count }}</div>
+              {% endif %}
+            </div>
 
-    <div class="stat-card">
-      <div class="stat-label">Duplicate files</div>
-      <div class="stat-value">{{ duplicate_files }}</div>
+            <div class="group-meta">
+              <div class="status-row">
+                {% if g.duplicate_count > 0 %}
+                  <span class="status-badge status-new">{{ g.duplicate_count }} duplicates</span>
+                {% else %}
+                  <span class="status-badge">single copy</span>
+                {% endif %}
+              </div>
+            </div>
+          </article>
+        </a>
+      {% endfor %}
     </div>
-
-    <div class="stat-card">
-      <div class="stat-label">Total Hidden files</div>
-      <div class="stat-value">{{ total_hidden_files }}</div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-label">Total copied files</div>
-      <div class="stat-value">{{ total_copied_files }}</div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-label">Duplicate groups</div>
-      <div class="stat-value">{{ duplicate_groups }}</div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-label">New groups</div>
-      <div class="stat-value">{{ new_groups }}</div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-label">Marked for deletion</div>
-      <div class="stat-value">{{ marked_for_deletion }}</div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-label">Viewed groups</div>
-      <div class="stat-value">{{ viewed_groups }}</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Reviewed groups</div>
-      <div class="stat-value">{{ reviewed_groups }}</div>
-    </div>
-  </div>
-
-  <div class="dashboard-actions">
-    <a class="action-card" href="{{ url_for('all_files') }}">Browse All Files</a>
-    <a class="action-card" href="{{ url_for('duplicates') }}">Browse Duplicate Groups</a>
-    <a class="action-card" href="{{ url_for('marked_for_deletion') }}">Browse marked for deletion files</a>
-  </div>
+  {% endif %}
 </section>
 {% endblock %}
+
+---
+duplicates.html
+{% extends "base.html" %}
+
+{% block content %}
+<section>
+  <h2>Duplicate Groups</h2>
+
+  {% if not groups %}
+    <p>No duplicate groups found.</p>
+  {% else %}
+    <div class="groups-grid">
+      {% for g in groups %}
+        <a class="group-link" href="{{ url_for('duplicate_detail', canonical_file_id=g.canonical_file_id, from_page='duplicates') }}">
+          <article class="group-card">
+            <div class="stack">
+              <div class="stack-card stack-back stack-back-2"></div>
+              <div class="stack-card stack-back stack-back-1"></div>
+              <div class="stack-card stack-front">
+                {% if g.preview_kind == 'image' %}
+                    <img 
+                      class="thumb-image"
+                      src="{{ url_for('media_file', file_id=g.canonical_file_id) }}"
+                      alt="{{ g.canonical_path|basename }}">
+                {% elif g.preview_kind == 'pdf' %}
+                    <div class="thumb placeholder">{{ g.preview_label }}</div>
+                {% elif g.preview_kind == 'text' %}
+                    <div class="thumb placeholder">{{ g.preview_label }}</div>
+                {% elif g.preview_kind == 'video' %}
+                    <div class="thumb placeholder">VIDEO</div>
+                {% elif g.preview_kind == 'audio' %}
+                    <div class="thumb placeholder">AUDIO</div>
+                {% else %}
+                    <div class="thumb placeholder">{{ g.preview_label }}</div>
+                {% endif %}
+              </div>
+              <div class="count-badge">+{{ g.duplicate_count }}</div>
+            </div>
+          </article>
+        </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+
