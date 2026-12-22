@@ -3,3 +3,41 @@ fatal: unable to access 'http://192.168.1.101:4567:/uttam/time-mgmt-backend.git/
 ==
 source_filename=AMD_PCE_Team1_face0.jpg
 libray_filename=2023-07-10_11-21-13_AMD_PCE_Team1_face0-3996d6da9766.jpg
+
+
+@app.post("/files/<int:file_id>/mark-for-copy")
+def mark_for_copy(file_id):
+    conn = get_db()
+
+    row = conn.execute("""
+        SELECT id, is_canonical, marked_for_copy, deleted_at, quarantine_path, path
+        FROM files
+        WHERE id = ?
+    """, (file_id,)).fetchone()
+
+    if not row:
+        conn.close()
+        flash("File not found.", "error")
+        return redirect(request.referrer or url_for("dashboard"))
+
+    if not row["is_canonical"]:
+        conn.close()
+        flash("Only canonical files can be marked for copy.", "error")
+        return redirect(request.referrer or url_for("dashboard"))
+    
+    if row["deleted_at"] is not None:
+        conn.close()
+        flash("Deleted/quarantined files cannot be marked for copy.", "error")
+        return redirect(request.referrer or url_for("dashboard"))
+
+    conn.execute("""
+        UPDATE files
+        SET marked_for_copy = 1
+        WHERE id = ?
+    """, (file_id,))
+    conn.commit()
+    conn.close()
+
+    flash("File marked for copy.", "success")
+    return redirect(request.referrer or url_for("dashboard"))
+
