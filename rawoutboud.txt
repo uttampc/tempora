@@ -5,58 +5,52 @@ source_filename=AMD_PCE_Team1_face0.jpg
 libray_filename=2023-07-10_11-21-13_AMD_PCE_Team1_face0-3996d6da9766.jpg
 
 
-{% if not items %}
-  <p>{{ empty_message }}</p>
+{% extends "base.html" %}
+
+{% block content %}
+<section>
+  <p>
+    <a href="{{ url_for('review_delete_marked') }}">← Review delete plan</a>
+  </p>
+<h2>Marked for deletion</h2>
+
+{% if not rows %}
+  <p>No files are marked for deletion.</p>
 {% else %}
   <div class="groups-grid">
-    {% for g in items %}
-      <a class="group-link" href="{{ url_for('duplicate_detail', canonical_file_id=g.canonical_file_id, from_page=from_page) }}">
-        <article class="group-card">
-          <div class="stack">
-            {% if g.duplicate_count > 0 %}
-              <div class="stack-card stack-back stack-back-2"></div>
-              <div class="stack-card stack-back stack-back-1"></div>
-            {% endif %}
+    {% for r in rows %}
+      <article class="group-card">
+        <a class="group-link"
+           href="{{ url_for('duplicate_detail', canonical_file_id=r.duplicate_of_file_id, from_page='marked') }}">
 
+          <div class="stack">
             <div class="stack-card stack-front">
-              {% if g.preview_kind == 'image' %}
+              {% if r.preview_kind == 'image' %}
                 <img
                   class="thumb-image"
-                  src="{{ url_for('media_file', file_id=g.canonical_file_id) }}"
-                  alt="{{ g.canonical_path|basename if g.canonical_path else '' }}"
-                >
-              {% elif g.preview_kind == 'pdf' %}
-                <div class="thumb placeholder">{{ g.preview_label or 'PDF' }}</div>
-              {% elif g.preview_kind == 'text' %}
-                <div class="thumb placeholder">{{ g.preview_label }}</div>
-              {% elif g.preview_kind == 'video' %}
-                <div class="thumb placeholder">VIDEO</div>
-              {% elif g.preview_kind == 'audio' %}
-                <div class="thumb placeholder">AUDIO</div>
+                  src="{{ url_for('media_file', file_id=r.id) }}"
+                  alt="{{ r.source_path|basename }}">
               {% else %}
-                <div class="thumb placeholder">{{ g.preview_label }}</div>
+                <div class="thumb placeholder">{{ r.preview_label }}</div>
               {% endif %}
             </div>
 
-            {% if g.duplicate_count > 0 %}
-              <div class="count-badge">+{{ g.duplicate_count }}</div>
-            {% endif %}
-          </div>
-
-          {% if show_status %}
-            <div class="group-meta">
-              <div class="status-row">
-                {% if g.duplicate_count > 0 %}
-                  <span class="status-badge status-new">{{ g.duplicate_count }} duplicates</span>
-                {% else %}
-                  <span class="status-badge">single copy</span>
-                {% endif %}
-              </div>
+            <div class="group-info">
+              <div class="group-title">{{ r.source_path|basename }}</div>
             </div>
-          {% endif %}
+           </div>
+        </a>
 
-        </article>
-      </a>
+        <div class="file-actions">
+          <form method="post" action="{{ url_for('unmark_delete', file_id=r.id) }}">
+            <input type="hidden" name="canonical_file_id" value="{{ r.duplicate_of_file_id }}">
+            <input type="hidden" name="from_page" value="marked">
+            <button type="submit">Unmark</button>
+          </form>
+        </div>
+      </article>
     {% endfor %}
   </div>
 {% endif %}
+</section>
+{% endblock %}
