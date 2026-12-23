@@ -5,39 +5,148 @@ source_filename=AMD_PCE_Team1_face0.jpg
 libray_filename=2023-07-10_11-21-13_AMD_PCE_Team1_face0-3996d6da9766.jpg
 
 
-@app.post("/files/<int:file_id>/mark-for-copy")
-def mark_for_copy(file_id):
+app.post("/copy-marked/apply")
+def copy_marked_apply():
+    destination_root = (request.form.get("destination_root") or "").strip()
+
+    if not destination_root:
+        flash("Destination root is required.", "error")
+        return redirect(url_for("copy_marked_review"))
+
+    destination_root = os.path.abspath(destination_root)
+
     conn = get_db()
 
-    row = conn.execute("""
-        SELECT id, is_canonical, marked_for_copy, deleted_at, quarantine_path, path
+    rows = conn.execute("""
+        SELECT
+            id,
+            source_path,
+            file_size,
+            mime_type,
+            sha256,
+            is_canonical,
+            libary_filename
         FROM files
-        WHERE id = ?
-    """, (file_id,)).fetchone()
+        WHERE marked_for_copy = 1
+          AND is_canonical = 1
+          AND deleted_at IS NULL
+        ORDER BY path
+    """).fetchall()
 
-    if not row:
-        conn.close()
-        flash("File not found.", "error")
-        return redirect(request.referrer or url_for("dashboard"))
+    results = []
+    copied_count = 0
+    skipped_count = 0
+    collision_count = 0
+    failed_count = 0
 
-    if not row["is_canonical"]:
-        conn.close()
-        flash("Only canonical files can be marked for copy.", "error")
-        return redirect(request.referrer or url_for("dashboard"))
-    
-    if row["deleted_at"] is not None:
-        conn.close()
-        flash("Deleted/quarantined files cannot be marked for copy.", "error")
-        return redirect(request.referrer or url_for("dashboard"))
+    for row in rows:
+        file_id = row["id"]
+        source_path = row["source_path"]
+        source_sha = row["sha256"]
 
-    conn.execute("""
-        UPDATE files
-        SET marked_for_copy = 1
-        WHERE id = ?
-    """, (file_id,))
+        try:
+            if not source_path or not os.path.exists(source_path):
+                results.append({
+                    "file_id": file_id,
+                    "source_path": source_path,
+                    "dest_path": None,
+                    "status": "missing",
+                    "reason": "Source file missing",
+                })
+                failed_count += 1
+                continue
+
+            # Replace this with your actual deterministic library path builder
+            dest_path = build_library_destination_path(destination_root, row)
+
+            dest_dir = os.path.dirname(dest_path)
+            os.makedirs(dest_dir, exist_ok=True)
+
+            if os.path.exists(dest_path):
+                dest_sha = calculate_sha256(dest_path)
+
+                if source_sha and dest_sha == source_sha:
+                    results.append({
+                        "file_id": file_id,
+                        "source_path": source_path,
+                        "dest_path": dest_path,
+                        "status": "skipped",
+                        "reason": "Destination already exists with same SHA256",
+                    })
+                    skipped_count += 1
+
+                    conn.execute("""
+                        UPDATE files
+                        SET marked_for_copy = 0
+                        WHERE id = ?
+                    """, (file_id,))
+                    continue
+                else:
+                    results.append({
+                        "file_id": file_id,
+                        "source_path": source_path,
+                        "dest_path": dest_path,
+                        "status": "collision",
+                        "reason": "Destination exists with different content",
+                    })
+                    collision_count += 1
+                    continue
+
+            shutil.copy2(source_path, dest_path)
+
+            copied_sha = compute_sha256(dest_path)
+            if source_sha and copied_sha != source_sha:
+                try:
+                    os.remove(dest_path)
+                except Exception:
+                    pass
+
+                results.append({
+                    "file_id": file_id,
+                    "source_path": source_path,
+                    "dest_path": dest_path,
+                    "status": "failed",
+                    "reason": "SHA256 mismatch after copy",
+                })
+                failed_count += 1
+                continue
+
+            conn.execute("""
+               UPDATE files
+                SET marked_for_copy = 0
+                WHERE id = ?
+            """, (file_id,))
+
+            results.append({
+                "file_id": file_id,
+                "source_path": source_path,
+                "dest_path": dest_path,
+                "status": "copied",
+                "reason": "Copied successfully",
+            })
+            copied_count += 1
+
+        except Exception as e:
+            results.append({
+                "file_id": file_id,
+                "source_path": source_path,
+                "dest_path": None,
+                "status": "failed",
+                "reason": str(e),
+            })
+            failed_count += 1
+
     conn.commit()
     conn.close()
 
-    flash("File marked for copy.", "success")
-    return redirect(request.referrer or url_for("dashboard"))
+    return render_template(
+        "copy_marked_results.html",
+        destination_root=destination_root,
+        results=results,
+        copied_count=copied_count,
+        skipped_count=skipped_count,
+        collision_count=collision_count,
+        failed_count=failed_count,
+        total_count=len(rows),
+    )
 
