@@ -5,148 +5,58 @@ source_filename=AMD_PCE_Team1_face0.jpg
 libray_filename=2023-07-10_11-21-13_AMD_PCE_Team1_face0-3996d6da9766.jpg
 
 
-app.post("/copy-marked/apply")
-def copy_marked_apply():
-    destination_root = (request.form.get("destination_root") or "").strip()
+{% if not items %}
+  <p>{{ empty_message }}</p>
+{% else %}
+  <div class="groups-grid">
+    {% for g in items %}
+      <a class="group-link" href="{{ url_for('duplicate_detail', canonical_file_id=g.canonical_file_id, from_page=from_page) }}">
+        <article class="group-card">
+          <div class="stack">
+            {% if g.duplicate_count > 0 %}
+              <div class="stack-card stack-back stack-back-2"></div>
+              <div class="stack-card stack-back stack-back-1"></div>
+            {% endif %}
 
-    if not destination_root:
-        flash("Destination root is required.", "error")
-        return redirect(url_for("copy_marked_review"))
+            <div class="stack-card stack-front">
+              {% if g.preview_kind == 'image' %}
+                <img
+                  class="thumb-image"
+                  src="{{ url_for('media_file', file_id=g.canonical_file_id) }}"
+                  alt="{{ g.canonical_path|basename if g.canonical_path else '' }}"
+                >
+              {% elif g.preview_kind == 'pdf' %}
+                <div class="thumb placeholder">{{ g.preview_label or 'PDF' }}</div>
+              {% elif g.preview_kind == 'text' %}
+                <div class="thumb placeholder">{{ g.preview_label }}</div>
+              {% elif g.preview_kind == 'video' %}
+                <div class="thumb placeholder">VIDEO</div>
+              {% elif g.preview_kind == 'audio' %}
+                <div class="thumb placeholder">AUDIO</div>
+              {% else %}
+                <div class="thumb placeholder">{{ g.preview_label }}</div>
+              {% endif %}
+            </div>
 
-    destination_root = os.path.abspath(destination_root)
+            {% if g.duplicate_count > 0 %}
+              <div class="count-badge">+{{ g.duplicate_count }}</div>
+            {% endif %}
+          </div>
 
-    conn = get_db()
+          {% if show_status %}
+            <div class="group-meta">
+              <div class="status-row">
+                {% if g.duplicate_count > 0 %}
+                  <span class="status-badge status-new">{{ g.duplicate_count }} duplicates</span>
+                {% else %}
+                  <span class="status-badge">single copy</span>
+                {% endif %}
+              </div>
+            </div>
+          {% endif %}
 
-    rows = conn.execute("""
-        SELECT
-            id,
-            source_path,
-            file_size,
-            mime_type,
-            sha256,
-            is_canonical,
-            libary_filename
-        FROM files
-        WHERE marked_for_copy = 1
-          AND is_canonical = 1
-          AND deleted_at IS NULL
-        ORDER BY path
-    """).fetchall()
-
-    results = []
-    copied_count = 0
-    skipped_count = 0
-    collision_count = 0
-    failed_count = 0
-
-    for row in rows:
-        file_id = row["id"]
-        source_path = row["source_path"]
-        source_sha = row["sha256"]
-
-        try:
-            if not source_path or not os.path.exists(source_path):
-                results.append({
-                    "file_id": file_id,
-                    "source_path": source_path,
-                    "dest_path": None,
-                    "status": "missing",
-                    "reason": "Source file missing",
-                })
-                failed_count += 1
-                continue
-
-            # Replace this with your actual deterministic library path builder
-            dest_path = build_library_destination_path(destination_root, row)
-
-            dest_dir = os.path.dirname(dest_path)
-            os.makedirs(dest_dir, exist_ok=True)
-
-            if os.path.exists(dest_path):
-                dest_sha = calculate_sha256(dest_path)
-
-                if source_sha and dest_sha == source_sha:
-                    results.append({
-                        "file_id": file_id,
-                        "source_path": source_path,
-                        "dest_path": dest_path,
-                        "status": "skipped",
-                        "reason": "Destination already exists with same SHA256",
-                    })
-                    skipped_count += 1
-
-                    conn.execute("""
-                        UPDATE files
-                        SET marked_for_copy = 0
-                        WHERE id = ?
-                    """, (file_id,))
-                    continue
-                else:
-                    results.append({
-                        "file_id": file_id,
-                        "source_path": source_path,
-                        "dest_path": dest_path,
-                        "status": "collision",
-                        "reason": "Destination exists with different content",
-                    })
-                    collision_count += 1
-                    continue
-
-            shutil.copy2(source_path, dest_path)
-
-            copied_sha = compute_sha256(dest_path)
-            if source_sha and copied_sha != source_sha:
-                try:
-                    os.remove(dest_path)
-                except Exception:
-                    pass
-
-                results.append({
-                    "file_id": file_id,
-                    "source_path": source_path,
-                    "dest_path": dest_path,
-                    "status": "failed",
-                    "reason": "SHA256 mismatch after copy",
-                })
-                failed_count += 1
-                continue
-
-            conn.execute("""
-               UPDATE files
-                SET marked_for_copy = 0
-                WHERE id = ?
-            """, (file_id,))
-
-            results.append({
-                "file_id": file_id,
-                "source_path": source_path,
-                "dest_path": dest_path,
-                "status": "copied",
-                "reason": "Copied successfully",
-            })
-            copied_count += 1
-
-        except Exception as e:
-            results.append({
-                "file_id": file_id,
-                "source_path": source_path,
-                "dest_path": None,
-                "status": "failed",
-                "reason": str(e),
-            })
-            failed_count += 1
-
-    conn.commit()
-    conn.close()
-
-    return render_template(
-        "copy_marked_results.html",
-        destination_root=destination_root,
-        results=results,
-        copied_count=copied_count,
-        skipped_count=skipped_count,
-        collision_count=collision_count,
-        failed_count=failed_count,
-        total_count=len(rows),
-    )
-
+        </article>
+      </a>
+    {% endfor %}
+  </div>
+{% endif %}
