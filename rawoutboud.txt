@@ -4,45 +4,55 @@ fatal: unable to access 'http://192.168.1.101:4567:/uttam/time-mgmt-backend.git/
 source_filename=AMD_PCE_Team1_face0.jpg
 libray_filename=2023-07-10_11-21-13_AMD_PCE_Team1_face0-3996d6da9766.jpg
 
-% if not items %}
-  <p>{{ empty_message }}</p>
-{% else %}
-  <div class="groups-grid">
-    {% for g in items %}
-      <div class="group-item">
-        <a class="group-link" href="{{ url_for('dashboard') }}">
-          <article class="group-card">
-            <div class="stack">
-              <div class="stack-card stack-front">
-                {% if g.preview_kind == 'image' %}
-                  <img
-                    class="thumb-image"
-                    src="{{ url_for('media_file', file_id=g.canonical_file_id) }}"
-                    alt="{{ g.canonical_path|basename if g.canonical_path else '' }}"
-                  >
-                {% elif g.preview_kind == 'pdf' %}
-                  <div class="thumb placeholder">{{ g.preview_label or 'PDF' }}</div>
-                {% elif g.preview_kind == 'text' %}
-                  <div class="thumb placeholder">{{ g.preview_label }}</div>
-                {% elif g.preview_kind == 'video' %}
-                  <div class="thumb placeholder">VIDEO</div>
-                {% elif g.preview_kind == 'audio' %}
-                  <div class="thumb placeholder">AUDIO</div>
-                {% else %}
-                  <div class="thumb placeholder">{{ g.preview_label }}</div>
-                {% endif %}
-              </div>
-            </div>
-          </article>
-        </a>
-        <div class="group-actions">
-          {% if g.marked_for_copy %}
-            <form method="post" action="{{ url_for('unmark_for_copy', file_id=g.canonical_file_id) }}">
-              <button type="submit">Unmark for Copy</button>
-            </form>
-          {% endif %}
-        </div>
-      </div>
-    {% endfor %}
-  </div>
-{% endif %}
+def init_db(conn):
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS files (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        source_path TEXT NOT NULL,
+        sha256 TEXT,
+        short_sha256 TEXT,
+        file_size INTEGER,
+        mtime_epoch REAL,
+        ctime_epoch REAL,
+        media_type TEXT,
+        mime_type TEXT,
+        extension TEXT,
+        is_empty_file INTEGER DEFAULT 0,
+        is_canonical INTEGER DEFAULT 0,
+        is_duplicate INTEGER DEFAULT 0,
+        duplicate_of_file_id INTEGER,
+        duplicate_of_path TEXT,
+        duplicate_of_library_filename TEXT,
+        canonical_score INTEGER DEFAULT 0,
+        library_filename TEXT,
+        library_realpath TEXT,
+        capture_time TEXT,
+        capture_time_source TEXT,
+        datetime_original TEXT,
+        subsec_datetime_original TEXT,
+        create_date TEXT,
+        subsec_create_date TEXT,
+        gps_datetime TEXT,
+        modify_date TEXT,
+        file_modify_date TEXT,
+        make TEXT,
+        model TEXT,
+        lens_model TEXT,
+        image_width INTEGER,
+        image_height INTEGER,
+        gps_latitude TEXT,
+        gps_longitude TEXT,
+        marked_for_deletion INTEGER DEFAULT 0,
+        review_status TEXT DEFAULT 'new',
+        reviewed_at TEXT,
+        review_note TEXT,
+        quarantine_path TEXT,
+        deleted_at TEXT,
+        is_hidden INTEGER DEFAULT 0,
+        is_in_hidden_dir INTEGER DEFAULT 0,
+        status TEXT DEFAULT 'scanned',
+        copied_at TEXT,
+        copy_error TEXT,
+        marked_for_copy INTEGER DEFAULT 0,
+        exif_json TEXT
+    )
