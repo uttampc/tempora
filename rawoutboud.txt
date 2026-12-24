@@ -4,6 +4,35 @@ fatal: unable to access 'http://192.168.1.101:4567:/uttam/time-mgmt-backend.git/
 source_filename=AMD_PCE_Team1_face0.jpg
 libray_filename=2023-07-10_11-21-13_AMD_PCE_Team1_face0-3996d6da9766.jpg
 
+def compute_canonical_score(meta):
+    score = 0
+    if meta.get("SubSecDateTimeOriginal"):
+        score += 200
+    elif meta.get("DateTimeOriginal"):
+        score += 180
+    if meta.get("SubSecCreateDate"):
+        score += 120
+    elif meta.get("CreateDate"):
+        score += 100
+    if meta.get("GPSDateTime"):
+        score += 60
+    if meta.get("gps_latitude") not in (None, "") and meta.get("gps_longitude") not in (None, ""):
+        score += 40
+    if meta.get("Make"):
+        score += 20
+    if meta.get("Model"):
+        score += 20
+    if meta.get("LensModel"):
+        score += 10
+    if meta.get("ImageWidth") not in (None, "") and meta.get("ImageHeight") not in (None, ""):
+        score += 15
+    if meta.get("ModifyDate"):
+        score += 8
+    if meta.get("FileModifyDate"):
+        score += 3
+    return score
+
+
 def init_db(conn):
     conn.execute("""
     CREATE TABLE IF NOT EXISTS files (
